@@ -132,8 +132,6 @@ public class NbtFunc {
             List<CompoundTag> CrafterInputs = new ArrayList<>();
             List<CompoundTag> CrafterEntityData = new ArrayList<>();
 
-            int ControllerCount = 0;
-            int FindTankCount = 0;
 
             // An empty compound has no position or palette state and cannot
             // represent a Minecraft block (including air). It is an orphaned
@@ -333,19 +331,6 @@ public class NbtFunc {
                         CrafterEntityData.add(block.getCompound("nbt"));
                         crafterIndex = CrafterPos.size() - 1;
                     }
-
-                    //fluid tank
-                    if (id.equals("create:fluid_tank")) {
-                        FindTankCount += 1;
-                        Tag Size = block.getCompound("nbt").get("Size");
-                        Tag Height = block.getCompound("nbt").get("Height");
-                        if (Size != null && Height != null) {
-                            ControllerCount = ControllerCount + (StringToInt(Size.toString()) * StringToInt(Size.toString()) * StringToInt(Height.toString()));
-                        }
-
-
-                    }
-
 
                     //CopyCats Check
                     if (id.contains("copycats:")) {
@@ -964,27 +949,23 @@ public class NbtFunc {
                 }
             }
 
-            //FluidTank Mismatch Check
-            if (ControllerCount != FindTankCount)
-            {
+            // Validate each tank group, not just the global sum: missing tanks can
+            // cancel out overlapping or orphaned tanks in the old count check.
+            FluidTankSanitizer.Result tanks = FluidTankSanitizer.inspect(blocks, palette);
+            if (tanks.hasMismatch()) {
                 if (remove_fluid_tank_instead_kill) {
-                    int removedTankCount = 0;
-                    for (int i = 0; i < blocks.size(); i++) {
-                        CompoundTag block = blocks.getCompound(i);
-                        String id = BlockGetId(block, palette);
-                        if (id.equals("create:fluid_tank")) {
-                            blocks.remove(i);
-                            i -= 1;
-                            removedTankCount++;
-                        }
-                    }
-                    CheatLog.add(translateDirect("console.cheat.FluidTank.mismatch")+"["+ControllerCount + "|" + FindTankCount + "]");
+                    int removedTankCount = tanks.sanitize(blocks, palette);
+                    CheatLog.add(translateDirect("console.cheat.FluidTank.mismatch")+"["+tanks.declaredCount + "|" + tanks.tankCount + "]");
                     CheatLog.add("[FluidTank] cleared mismatched tanks: " + removedTankCount);
                     Problem = true;
                 } else {
-                    CheatLog.add(translateDirect("console.cheat.FluidTank.mismatch")+"["+ControllerCount + "|" + FindTankCount+"]");
+                    CheatLog.add(translateDirect("console.cheat.FluidTank.mismatch")+"["+tanks.declaredCount + "|" + tanks.tankCount+"]");
                     Cheat = true;
                 }
+            } else {
+                // Create's safe writer omits fluid contents; enforce the same
+                // invariant on the uploaded copy even if a modpack changes tags.
+                tanks.sanitize(blocks, palette);
             }
 
 

@@ -62,8 +62,6 @@ public class NbtFunc {
             List<ListTag> CrafterBlocks = new ArrayList<>();
             List<Integer> IsCraftController = new ArrayList<>();
 
-            int ControllerCount = 0;
-            int FindTankCount = 0;
 
             for (int i = 0; i < blocks.size(); i++) {
                 try {
@@ -183,14 +181,6 @@ public class NbtFunc {
                         }
                     }
 
-                    if (id.equals("create:fluid_tank")) {
-                        FindTankCount += 1;
-                        Tag Size = block.getCompound("nbt").get("Size");
-                        Tag Height = block.getCompound("nbt").get("Height");
-                        if (Size != null && Height != null) {
-                            ControllerCount = ControllerCount + (StringToInt(Size.toString()) * StringToInt(Size.toString()) * StringToInt(Height.toString()));
-                        }
-                    }
 
                     if (id.contains("copycats:")) {
                         if (!block.getCompound("nbt").toString().equals("{}")) {
@@ -512,24 +502,19 @@ public class NbtFunc {
                 }
             }
 
-            if (ControllerCount != FindTankCount) {
+            FluidTankSanitizer.Result tanks = FluidTankSanitizer.inspect(blocks, palette);
+            if (tanks.hasMismatch()) {
                 if (remove_fluid_tank_instead_kill) {
-                    int removedTankCount = 0;
-                    for (int i = 0; i < blocks.size(); i++) {
-                        CompoundTag block = blocks.getCompound(i);
-                        String id = BlockGetId(block, palette);
-                        if (id.equals("create:fluid_tank")) {
-                            blocks.remove(i);
-                            i -= 1;
-                            removedTankCount++;
-                        }
-                    }
-                    CheatLog.add(translateDirect("console.cheat.FluidTank.mismatch") + "[" + ControllerCount + "|" + FindTankCount + "]");
+                    int removedTankCount = tanks.sanitize(blocks, palette);
+                    CheatLog.add(translateDirect("console.cheat.FluidTank.mismatch") + "[" + tanks.declaredCount + "|" + tanks.tankCount + "]");
                     CheatLog.add("[FluidTank] cleared mismatched tanks: " + removedTankCount);
+                    Problem = true;
                 } else {
-                    CheatLog.add(translateDirect("console.cheat.FluidTank.mismatch") + "[" + ControllerCount + "|" + FindTankCount + "]");
+                    CheatLog.add(translateDirect("console.cheat.FluidTank.mismatch") + "[" + tanks.declaredCount + "|" + tanks.tankCount + "]");
                     Cheat = true;
                 }
+            } else {
+                tanks.sanitize(blocks, palette);
             }
 
             ListTag entities = nbt_data.getList("entities", 10);
