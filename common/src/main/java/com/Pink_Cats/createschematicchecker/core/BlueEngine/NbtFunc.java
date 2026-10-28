@@ -1167,7 +1167,10 @@ public class NbtFunc {
 
         }
 
-        String HasTag = HasBanTag(data.toString());
+        String matchableText = type.equals("block")
+                ? LecternControllerGhostData.matchableText(data, PaletteBlockData)
+                : data.toString();
+        String HasTag = HasBanTag(matchableText);
         if (!HasTag.isEmpty()) {
             IsNotMatch = TagSweepHelper(data,HasTag);
         }
@@ -1175,7 +1178,7 @@ public class NbtFunc {
 
 
 
-        if (HasBanBlock(data.toString())) {
+        if (HasBanBlock(matchableText)) {
             HasBanBlock = true;
         }
 

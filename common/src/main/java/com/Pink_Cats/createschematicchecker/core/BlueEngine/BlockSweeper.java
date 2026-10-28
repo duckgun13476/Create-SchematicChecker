@@ -26,7 +26,10 @@ public class BlockSweeper {
             boolean IsNotMatch = false;
 
 
-            int totalCount = CountToClear(Data.toString(), ban_block);
+            String matchableText = type.contains("block")
+                    ? LecternControllerGhostData.matchableText(Data, PaletteData)
+                    : Data.toString();
+            int totalCount = CountToClear(matchableText, ban_block);
             int total = totalCount;
 
             String Before = Data.toString();
