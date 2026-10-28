@@ -21,6 +21,12 @@ public final class BanListMatcherTest {
         check(!BanListMatcher.matchesId("create:creative_crate_extra", exact));
         check(BanListMatcher.containsMatch("{id:\"create:creative_crate\"}", exact));
         check(BanListMatcher.countMatches("{id:\"create:creative_crate\"}", exact) == 1);
+        check(!BanListMatcher.containsMatch("{Name:\"minecraft:kelp_plant\"}",
+                new String[]{"minecraft:kelp"}));
+        check(BanListMatcher.countMatches("{Name:\"minecraft:kelp_plant\"}",
+                new String[]{"minecraft:kelp"}) == 0);
+        check(BanListMatcher.countMatches("{Name:\"minecraft:kelp\"}",
+                new String[]{"minecraft:kelp"}) == 1);
 
         String data = "{Name:\"create:copper_valve_handle\",nbt:{id:\"create:brass_valve_handle\"}}";
         check(BanListMatcher.containsMatch(data, wildcard));

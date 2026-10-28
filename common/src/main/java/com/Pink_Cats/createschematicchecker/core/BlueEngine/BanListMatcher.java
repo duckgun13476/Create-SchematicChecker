@@ -24,15 +24,7 @@ public final class BanListMatcher {
     }
 
     public static boolean containsMatch(String data, String[] rules) {
-        if (data == null || rules == null) {
-            return false;
-        }
-        for (String rule : rules) {
-            if (rule != null && !rule.isEmpty() && rule.indexOf('*') < 0 && data.contains(rule)) {
-                return true;
-            }
-        }
-        return countWildcardIds(data, rules) > 0;
+        return countMatches(data, rules) > 0;
     }
 
     public static int countMatches(String data, String[] rules) {
@@ -40,49 +32,21 @@ public final class BanListMatcher {
             return 0;
         }
         int count = 0;
+        Matcher matcher = RESOURCE_ID.matcher(data);
+        while (matcher.find()) {
+            if (matchesId(matcher.group(1), rules)) {
+                count++;
+            }
+        }
         for (String rule : rules) {
-            if (rule == null || rule.isEmpty() || rule.indexOf('*') >= 0) {
+            if (rule == null || rule.isEmpty() || rule.indexOf('*') >= 0
+                    || RESOURCE_ID.matcher(rule).matches()) {
                 continue;
             }
             int index = 0;
             while ((index = data.indexOf(rule, index)) >= 0) {
                 count++;
                 index += rule.length();
-            }
-        }
-        return count + countWildcardIds(data, rules);
-    }
-
-    private static int countWildcardIds(String data, String[] rules) {
-        boolean hasWildcard = false;
-        for (String rule : rules) {
-            if (isWildcardRule(rule)) {
-                hasWildcard = true;
-                break;
-            }
-        }
-        if (!hasWildcard) {
-            return 0;
-        }
-
-        int count = 0;
-        Matcher matcher = RESOURCE_ID.matcher(data);
-        while (matcher.find()) {
-            String id = matcher.group(1);
-            boolean literalAlreadyCounted = false;
-            boolean wildcardMatch = false;
-            for (String rule : rules) {
-                if (rule == null || rule.isEmpty()) {
-                    continue;
-                }
-                if (rule.indexOf('*') < 0 && id.contains(rule)) {
-                    literalAlreadyCounted = true;
-                } else if (matchesWildcardRule(id, rule)) {
-                    wildcardMatch = true;
-                }
-            }
-            if (wildcardMatch && !literalAlreadyCounted) {
-                count++;
             }
         }
         return count;
