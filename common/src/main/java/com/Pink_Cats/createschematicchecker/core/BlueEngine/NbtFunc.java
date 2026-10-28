@@ -52,6 +52,30 @@ public class NbtFunc {
             // 鎻愬彇 palette 淇℃伅
 
             ListTag palette = nbt_data.getList("palette", 10); // 10 琛ㄧず CompoundTag 绫诲瀷
+            ListTag paletteBlocks = nbt_data.getList("blocks", 10);
+            Set<Integer> referencedPaletteStates = new HashSet<>();
+            boolean paletteReferencesKnown = true;
+            for (Tag rawBlock : paletteBlocks) {
+                if (!(rawBlock instanceof CompoundTag)) {
+                    paletteReferencesKnown = false;
+                    break;
+                }
+                CompoundTag block = (CompoundTag) rawBlock;
+                if (block.isEmpty()) {
+                    continue; // Orphan entries are removed before block validation.
+                }
+                Tag state = block.get("state");
+                if (state == null) {
+                    paletteReferencesKnown = false;
+                    break;
+                }
+                try {
+                    referencedPaletteStates.add(Integer.parseInt(state.toString()));
+                } catch (NumberFormatException ex) {
+                    paletteReferencesKnown = false;
+                    break;
+                }
+            }
             for (int i = 0; i < palette.size(); i++) {
                 CompoundTag paletteItem = palette.getCompound(i);
                 if (paletteItem.get("Name") == null) {
@@ -61,10 +85,16 @@ public class NbtFunc {
                     palette.set(i, paletteItem);
                     Message.diag("[Diag][NbtFunc][PALETTE] normalized unnamed entry to minecraft:air at index=" + i);
                 } else if (paletteItem.getString("Name").isEmpty()) {
-                    CannotCheck = true;
-                    CheatLog.add("Malformed palette entry at index " + i + ": empty Name");
-                    Message.FW("Malformed schematic palette entry at index " + i + ": empty Name");
-                    break;
+                    if (paletteReferencesKnown && !referencedPaletteStates.contains(i)) {
+                        // This malformed entry cannot affect any printed block.
+                        paletteItem.putString("Name", "minecraft:air");
+                        palette.set(i, paletteItem);
+                    } else {
+                        CannotCheck = true;
+                        CheatLog.add("Malformed palette entry at index " + i + ": empty Name");
+                        Message.FW("Malformed schematic palette entry at index " + i + ": empty Name");
+                        break;
+                    }
                 }
                 paletteItemResult = BaseBlockHandle(paletteItem, "palette", palette, i,CheatLog);
                 paletteItem = S_tag(paletteItemResult.get("Data"));
