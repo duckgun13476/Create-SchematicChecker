@@ -280,11 +280,6 @@ public class NbtFunc {
                         CrafterPos.add(SelfPos);
                         CrafterBlocks.add(Connections);
                         IsCraftController.add(IsController);
-                        if (IsController == 1) {
-                            for (int j = 1; j < Connections.size(); j++) {
-                                CrafterPosFlow.add(SelfPos);
-                            }
-                        }
                     }
 
                     //fluid tank
@@ -674,6 +669,59 @@ public class NbtFunc {
 
 
             //Crafter Mismatch Check
+            // A schematic can be cut through a connected crafter group. Create
+            // ignores group members that are absent in the world; remove those
+            // out-of-schematic references before validating the retained group.
+            Set<String> presentCrafters = new HashSet<>();
+            for (int[] pos : CrafterPos) {
+                presentCrafters.add(Arrays.toString(pos));
+            }
+            for (int index = 0; index < CrafterBlocks.size(); index++) {
+                ListTag connections = CrafterBlocks.get(index);
+                if (connections == null) {
+                    Cheat = true;
+                    CheatLog.add(translateDirect("console.cheat.crafter.mismatch"));
+                    continue;
+                }
+                if (IsCraftController.get(index) != 1) {
+                    continue;
+                }
+                int[] origin = CrafterPos.get(index);
+                for (int connectionIndex = connections.size() - 1; connectionIndex >= 1; connectionIndex--) {
+                    CompoundTag destination = connections.getCompound(connectionIndex);
+                    Tag xTag = destination.get("X");
+                    Tag yTag = destination.get("Y");
+                    Tag zTag = destination.get("Z");
+                    if (xTag == null || yTag == null || zTag == null) {
+                        Cheat = true;
+                        CheatLog.add(translateDirect("console.cheat.crafter.mismatch"));
+                        continue;
+                    }
+                    try {
+                        int x = Integer.parseInt(xTag.asString());
+                        int y = Integer.parseInt(yTag.asString());
+                        int z = Integer.parseInt(zTag.asString());
+                        long targetX = (long) origin[0] + x;
+                        long targetY = (long) origin[1] + y;
+                        long targetZ = (long) origin[2] + z;
+                        if (targetX < Integer.MIN_VALUE || targetX > Integer.MAX_VALUE
+                                || targetY < Integer.MIN_VALUE || targetY > Integer.MAX_VALUE
+                                || targetZ < Integer.MIN_VALUE || targetZ > Integer.MAX_VALUE) {
+                            Cheat = true;
+                            CheatLog.add(translateDirect("console.cheat.crafter.mismatch"));
+                        } else if (!presentCrafters.contains(Arrays.toString(new int[]{
+                                (int) targetX, (int) targetY, (int) targetZ}))) {
+                            connections.remove(connectionIndex);
+                        }
+                    } catch (NumberFormatException ex) {
+                        Cheat = true;
+                        CheatLog.add(translateDirect("console.cheat.crafter.mismatch"));
+                    }
+                }
+                for (int connectionIndex = 1; connectionIndex < connections.size(); connectionIndex++) {
+                    CrafterPosFlow.add(origin);
+                }
+            }
             CrafterPos.addAll(CrafterPosFlow); //add these to end
 
             List<int[]> CrafterPosBack = new ArrayList<>();
@@ -691,7 +739,7 @@ public class NbtFunc {
                         List<int[]> bird_finder = new ArrayList<>();
 
 
-                        for (int index2 = 0; index2 < CrafterBlocks.size(); index2++) {
+                        for (int index2 = 0; index2 < CrafterBlocks.get(index).size(); index2++) {
                             CompoundTag DesBlock = CrafterBlocks.get(index).getCompound(index2);
                             if (!DesBlock.isEmpty()) {
 
