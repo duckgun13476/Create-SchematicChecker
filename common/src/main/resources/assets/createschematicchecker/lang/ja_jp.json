@@ -103,6 +103,7 @@
   "csc.belt.idOnlyPlayer": "CSC は設計図から不正な機械ベルトを %d 個削除しました。これらのベルトは印刷されません。",
   "console.cheat.conveyor.angle": "チェーン駆動ホイールの角度が改ざんされ、45度を超えています。実際の：",
   "console.cheat.conveyor.distance": "チェーンドライブホイールの長さが構成ファイル [Actual Value | Configured Value] の上限を超えています",
+  "console.cheat.conveyor.tooClose": "チェーンコンベヤーの接続がCreateの最小距離より短いです。実際の距離：",
   "console.cheat.conveyor.limit": "不一致のチェーン ドライブ ホイールの数が設定ファイルのチートしきい値を超えています。 [Actual Value | Configured Value]",
   "console.warn.conveyor.mismatch": "無効なチェーンコンベヤ接続を検出しました。",
   "console.warn.conveyor.fix.match": "無効なチェーンコンベヤ接続に一致しました。",

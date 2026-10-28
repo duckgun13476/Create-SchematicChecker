@@ -103,6 +103,7 @@
   "csc.belt.idOnlyPlayer": "CSC 已从你的蓝图移除 %d 个数据损坏的机械传送带；这些传送带不会打印。",
   "console.cheat.conveyor.angle": "链式传动轮的角度被篡改，超过了45度 实际值：",
   "console.cheat.conveyor.distance": "链式传动轮的长度超过了配置文件的上限 [实际值|配置值]",
+  "console.cheat.conveyor.tooClose": "链式传动轮连接短于机械动力允许的最小距离，实际值：",
   "console.cheat.conveyor.limit": "链式传动轮不匹配的数量超过了配置文件的作弊阈值！ [实际值|配置值]",
   "console.warn.conveyor.mismatch": "发现无效的链式传动轮连接。",
   "console.warn.conveyor.fix.match": "匹配到无效的链式传动轮连接。",

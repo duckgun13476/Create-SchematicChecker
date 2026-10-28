@@ -1,6 +1,5 @@
 package com.Pink_Cats.createschematicchecker.core.BlueEngine;
 
-import com.Pink_Cats.createschematicchecker.core.attach.ConveyorDegree;
 import com.Pink_Cats.createschematicchecker.core.BlueEngine.checks.ClipboardSanitizer;
 import com.Pink_Cats.createschematicchecker.core.BlueEngine.checks.IllegalEnchantmentScanner;
 import com.Pink_Cats.createschematicchecker.core.BlueEngine.checks.TripwireDuperScanner;
@@ -242,7 +241,8 @@ public class NbtFunc {
                     }
 
                     //create:chain_conveyor
-                    if (id.equals("create:chain_conveyor")) {
+                    if (id.equals("create:chain_conveyor")
+                            || placedBlockId(block, palette).equals("create:chain_conveyor")) {
 
                         int[] SelfPos = StringPickPos(String.valueOf(block.get("pos")));
                         List<int[]> connectionList = new ArrayList<>();
@@ -562,33 +562,36 @@ public class NbtFunc {
             Map<String, Set<String>> mismatch_conveyor_connections = new HashMap<>();
             for (int i = 0; i < Location.size(); i++) {
                 for (int[] item : Destination.get(i)) {
-                    //45 angle check
-                    double AB = new ConveyorDegree(item[0], item[2]).calculateHypotenuse() - 2;
-                    ConveyorDegree triangle = new ConveyorDegree(AB, item[1]);
-                    double angleA = triangle.calculateAngleA();
+                    // Match Create 6: horizontal run minus 1.5, with absolute vertical rise.
+                    double horizontalRun = Math.hypot(item[0], item[2]) - 1.5;
+                    double verticalRise = Math.abs((double) item[1]);
+                    double angleA = Math.toDegrees(Math.atan2(verticalRise, Math.max(0, horizontalRun)));
 
 
-                    if (angleA > max_conveyor_degree+1) {
+                    if (horizontalRun <= 0 || verticalRise > horizontalRun
+                            || angleA > max_conveyor_degree + 1) {
 
-                        //double angleB = triangle.calculateAngleB();
-                        //Message.debug(AB+"  "+angleA+"  "+angleB);
 
 
                         Cheat = true;
-                        CheatLog.add(translateDirect("console.cheat.conveyor.angle")+" "+ String.format("%.2f", Math.abs(angleA))+"掳");
+                        CheatLog.add(translateDirect("console.cheat.conveyor.angle") + " "
+                                + String.format(java.util.Locale.ROOT, "%.2f", angleA) + "°");
                     }
-                    int Length = Math.max(
-                            Math.max(
-                                    Math.abs(item[0]),
-                                    Math.abs(item[2])
-                            ),Math.abs(item[1])
-                    );
+                    double distance = Math.hypot(Math.hypot(item[0], item[2]), item[1]);
                     int chainConveyorLimit = effectiveChainConveyorDistanceLimit();
 
-                    if (Length > chainConveyorLimit ) {
+                    if (distance < 2.5) {
+                        Cheat = true;
+                        CheatLog.add(translateDirect("console.cheat.conveyor.tooClose") + " "
+                                + String.format(java.util.Locale.ROOT, "%.2f", distance));
+                    }
+                    // Create's closerThan(maxChainConveyorLength) is a strict 3D bound.
+                    if (distance >= chainConveyorLimit) {
 
                         Cheat = true;
-                        CheatLog.add(translateDirect("console.cheat.conveyor.distance")+"["+Length+"|"+chainConveyorLimit+"]");
+                        CheatLog.add(translateDirect("console.cheat.conveyor.distance") + "["
+                                + String.format(java.util.Locale.ROOT, "%.2f", distance)
+                                + "|" + chainConveyorLimit + "]");
                     }
 
 
@@ -631,7 +634,8 @@ public class NbtFunc {
                     CompoundTag block = blocks.getCompound(i);
                     String id = BlockGetId(block, palette);
                     //belt matcher
-                    if (id.equals("create:chain_conveyor")) {
+                    if (id.equals("create:chain_conveyor")
+                            || placedBlockId(block, palette).equals("create:chain_conveyor")) {
                         int[] selfPos = StringPickPos(String.valueOf(block.get("pos")));
                         String Pos = Arrays.toString(selfPos);
                         Set<String> invalidDestinations = mismatch_conveyor_connections.get(Pos);
@@ -1114,6 +1118,17 @@ public class NbtFunc {
     }
 
 
+    private static String placedBlockId(CompoundTag block, ListTag palette) {
+        Tag stateTag = block.get("state");
+        if (stateTag == null) return "";
+        try {
+            int state = Integer.parseInt(stateTag.toString());
+            return state >= 0 && state < palette.size()
+                    ? palette.getCompound(state).getString("Name") : "";
+        } catch (NumberFormatException ex) {
+            return "";
+        }
+    }
     private static boolean isIsWhiteListMod(String id) {
         boolean Is_WhiteListMod = false;
         for (String modID : SortModId(white_list_mod)){
