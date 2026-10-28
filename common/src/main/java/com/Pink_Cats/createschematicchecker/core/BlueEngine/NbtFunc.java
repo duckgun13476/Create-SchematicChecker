@@ -464,7 +464,15 @@ public class NbtFunc {
                     }
 
                     if (block != null) {
-                        blocks.set(i, block);
+                        // A ban rule or mod whitelist may replace a block with an
+                        // empty compound. Such an entry has neither position nor
+                        // palette state, so it cannot be read as a schematic block.
+                        if (block.isEmpty()) {
+                            blocks.remove(i);
+                            i--;
+                        } else {
+                            blocks.set(i, block);
+                        }
                     }
                 } catch (Exception e) {
                     if (enable_debug)
