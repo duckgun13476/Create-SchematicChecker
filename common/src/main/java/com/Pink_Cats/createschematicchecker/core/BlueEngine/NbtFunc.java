@@ -274,7 +274,17 @@ public class NbtFunc {
                         String Input = String.valueOf(block.getCompound("nbt").getCompound("ConnectedInput").get("Controller")).replaceAll("[b]", "");
                         int IsController = StringToInt(Input);
                         CompoundTag connection = block.getCompound("nbt").getCompound("ConnectedInput");
-                        ListTag Connections = (ListTag) connection.get("Data");
+                        Tag rawConnections = connection.get("Data");
+                        ListTag Connections = rawConnections instanceof ListTag ? (ListTag) rawConnections : null;
+                        // Create reads only compound entries from Data. A list of another tag type
+                        // is treated as empty, then Create defaults this crafter to its own input.
+                        if (Connections == null || Connections.size() == 0
+                                || !(Connections.get(0) instanceof CompoundTag)) {
+                            connection.remove("Data");
+                            connection.put("Controller", TagByte((byte) 1));
+                            Connections = null;
+                            IsController = 1;
+                        }
 
 
                         CrafterPos.add(SelfPos);
@@ -679,8 +689,7 @@ public class NbtFunc {
             for (int index = 0; index < CrafterBlocks.size(); index++) {
                 ListTag connections = CrafterBlocks.get(index);
                 if (connections == null) {
-                    Cheat = true;
-                    CheatLog.add(translateDirect("console.cheat.crafter.mismatch"));
+                    // Canonical empty input; Create reconstructs the self position on read.
                     continue;
                 }
                 if (IsCraftController.get(index) != 1) {
@@ -737,10 +746,20 @@ public class NbtFunc {
 
                         int[] CorePos = CrafterPos.get(index);
                         List<int[]> bird_finder = new ArrayList<>();
+                        ListTag connections = CrafterBlocks.get(index);
+                        if (connections == null) {
+                            for (int remaining = 0; remaining < CrafterPosBack.size(); remaining++) {
+                                if (Arrays.equals(CrafterPosBack.get(remaining), CorePos)) {
+                                    CrafterPosBack.remove(remaining);
+                                    break;
+                                }
+                            }
+                            continue;
+                        }
 
 
-                        for (int index2 = 0; index2 < CrafterBlocks.get(index).size(); index2++) {
-                            CompoundTag DesBlock = CrafterBlocks.get(index).getCompound(index2);
+                        for (int index2 = 0; index2 < connections.size(); index2++) {
+                            CompoundTag DesBlock = connections.getCompound(index2);
                             if (!DesBlock.isEmpty()) {
 
                                 int[] DesBlockPos = new int[3];
