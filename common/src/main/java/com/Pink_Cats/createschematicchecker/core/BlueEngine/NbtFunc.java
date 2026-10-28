@@ -337,11 +337,6 @@ public class NbtFunc {
 
                         if (!block.getCompound("nbt").toString().equals("{}")) {
 
-                            List<String> fake_id = new ArrayList<>(List.of());
-                            fake_id.add("minecraft:air");
-                            List<String> consume_id = new ArrayList<>(List.of());
-
-
                             CompoundTag material = block.getCompound("nbt").getCompound("material_data");
                             if (material.isEmpty()) {
                                 material = block.getCompound("nbt").getCompound("Material");
@@ -390,7 +385,7 @@ public class NbtFunc {
                                         consumedItemIsAir = false;
                                     }
                                     int expectedCount = consumedItemIsAir ? 0 : 1;
-                                    if ((!consumedItemIsAir && !inside_material.equals(consumedItem_id)) || consumedItem_count != expectedCount) {
+                                    if (!CopycatMaterialRequirement.matches(inside_material, consumedItem_id, consumedItem_count)) {
                                         CompoundTag replace = block.getCompound("nbt")
                                                 .getCompound("Item");
                                         replace.put("id", TagString("minecraft:air"));
@@ -404,8 +399,10 @@ public class NbtFunc {
                                     }
 
 
+                                } else if (!inside_material.equals("create:copycat_base")) {
+                                    CheatLog.add(translateDirect("console.cheat.copycats") + "[missing consumedItem][" + inside_material + "]");
+                                    Cheat = true;
                                 }
-
 
                             } else {
 
@@ -414,7 +411,6 @@ public class NbtFunc {
                                     String inside_material = NoQuotes(Objects.requireNonNull(plastic.getCompound("material").get("Name")).toString());
 
 
-                                    fake_id.add(inside_material);
                                     CompoundTag consumedItem_inside = plastic.getCompound("consumedItem");
                                     if (!consumedItem_inside.isEmpty()) {
                                         String consumedItem_id = NoQuotes(consumedItem_inside.get("id").toString());
@@ -451,7 +447,8 @@ public class NbtFunc {
                                             consumedItemIsAir = false;
                                         }
                                         int expectedCount = consumedItemIsAir ? 0 : 1;
-                                        if ((!consumedItemIsAir && !fake_id.contains(consumedItem_id)) || consumedItem_count != expectedCount) {
+                                        // A material from another layer cannot satisfy this layer's requirement.
+                                        if (!CopycatMaterialRequirement.matches(inside_material, consumedItem_id, consumedItem_count)) {
 
                                             CompoundTag replace = plastic.getCompound("consumedItem");
                                             replace.put("id", TagString("minecraft:air"));
@@ -463,6 +460,9 @@ public class NbtFunc {
                                             Cheat = true;
 
                                         }
+                                    } else if (!inside_material.equals("create:copycat_base")) {
+                                        CheatLog.add(translateDirect("console.cheat.copycats") + "[missing consumedItem][" + inside_material + "]");
+                                        Cheat = true;
                                     }
                                 }
                             }
