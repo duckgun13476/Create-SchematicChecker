@@ -99,6 +99,8 @@ public class NbtFunc {
             List<int[]> CrafterPosFlow = new ArrayList<>();
             List<ListTag> CrafterBlocks = new ArrayList<>();
             List<Integer> IsCraftController = new ArrayList<>();
+            List<CompoundTag> CrafterInputs = new ArrayList<>();
+            List<CompoundTag> CrafterEntityData = new ArrayList<>();
 
             int ControllerCount = 0;
             int FindTankCount = 0;
@@ -116,6 +118,8 @@ public class NbtFunc {
                 try {
                     CompoundTag block = blocks.getCompound(i);
                     String id = BlockGetId(block, palette);
+                    String placedId = placedBlockId(block, palette);
+                    int crafterIndex = -1;
                     boolean idOnlyBelt = false;
                     blockCounts.put(id, blockCounts.getOrDefault(id, 0) + 1);
                     Message.diag("[Diag][NbtFunc][BLOCK] index=" + i
@@ -269,7 +273,12 @@ public class NbtFunc {
                     }
 
                     //create:crafter
-                    if (id.equals("create:mechanical_crafter")) {
+                    if (id.equals("create:mechanical_crafter") || placedId.equals("create:mechanical_crafter")) {
+                        if (placedId.equals("create:mechanical_crafter")
+                                && !"create:mechanical_crafter".equals(block.getCompound("nbt").getString("id"))) {
+                            Cheat = true;
+                            CheatLog.add(translateDirect("console.cheat.crafter.mismatch"));
+                        }
                         int[] SelfPos = StringPickPos(String.valueOf(block.get("pos")));
                         String Input = String.valueOf(block.getCompound("nbt").getCompound("ConnectedInput").get("Controller")).replaceAll("[b]", "");
                         int IsController = StringToInt(Input);
@@ -290,6 +299,9 @@ public class NbtFunc {
                         CrafterPos.add(SelfPos);
                         CrafterBlocks.add(Connections);
                         IsCraftController.add(IsController);
+                        CrafterInputs.add(connection);
+                        CrafterEntityData.add(block.getCompound("nbt"));
+                        crafterIndex = CrafterPos.size() - 1;
                     }
 
                     //fluid tank
@@ -463,6 +475,17 @@ public class NbtFunc {
 
                     }
 
+                    // The earlier crafter collection is only provisional. A ban rule
+                    // or whitelist may remove this block before group validation.
+                    if (crafterIndex >= 0 && (block == null || block.isEmpty()
+                            || !"create:mechanical_crafter".equals(placedBlockId(block, palette))
+                            || !"create:mechanical_crafter".equals(BlockGetId(block, palette)))) {
+                        CrafterPos.remove(crafterIndex);
+                        CrafterBlocks.remove(crafterIndex);
+                        IsCraftController.remove(crafterIndex);
+                        CrafterInputs.remove(crafterIndex);
+                        CrafterEntityData.remove(crafterIndex);
+                    }
                     if (block != null) {
                         // A ban rule or mod whitelist may replace a block with an
                         // empty compound. Such an entry has neither position nor
@@ -739,6 +762,66 @@ public class NbtFunc {
                     CrafterPosFlow.add(origin);
                 }
             }
+            // A member may retain its old owner pointer after that owner has
+            // become a singleton. Create then ignores the member inventory. Only
+            // detach an unclaimed, empty member from a self-only owner; overlapping
+            // groups and nonempty inventories still reach the strict check below.
+            Map<String, Integer> crafterByPosition = new HashMap<>();
+            boolean duplicateCrafterPosition = false;
+            for (int index = 0; index < CrafterPos.size(); index++) {
+                if (crafterByPosition.putIfAbsent(Arrays.toString(CrafterPos.get(index)), index) != null) {
+                    duplicateCrafterPosition = true;
+                }
+            }
+            if (duplicateCrafterPosition) {
+                Cheat = true;
+                CheatLog.add(translateDirect("console.cheat.crafter.mismatch"));
+            }
+            if (!duplicateCrafterPosition) {
+                Set<String> controllerReferences = new HashSet<>();
+                for (int index = 0; index < CrafterPos.size(); index++) {
+                    if (IsCraftController.get(index) != 1 || CrafterBlocks.get(index) == null) {
+                        continue;
+                    }
+                    ListTag connections = CrafterBlocks.get(index);
+                    for (int connectionIndex = 1; connectionIndex < connections.size(); connectionIndex++) {
+                        String target = crafterTargetKey(CrafterPos.get(index), connections.getCompound(connectionIndex));
+                        if (target != null) {
+                            controllerReferences.add(target);
+                        }
+                    }
+                }
+                for (int index = 0; index < CrafterPos.size(); index++) {
+                    if (IsCraftController.get(index) != 0 || controllerReferences.contains(Arrays.toString(CrafterPos.get(index)))) {
+                        continue;
+                    }
+                    ListTag connections = CrafterBlocks.get(index);
+                    if (connections == null || connections.size() != 1) {
+                        continue;
+                    }
+                    String ownerKey = crafterTargetKey(CrafterPos.get(index), connections.getCompound(0));
+                    Integer ownerIndex = ownerKey == null ? null : crafterByPosition.get(ownerKey);
+                    if (ownerIndex == null || ownerIndex == index || IsCraftController.get(ownerIndex) != 1) {
+                        continue;
+                    }
+                    ListTag ownerConnections = CrafterBlocks.get(ownerIndex);
+                    if (ownerConnections == null || ownerConnections.size() != 1
+                            || !ownerKey.equals(crafterTargetKey(CrafterPos.get(ownerIndex), ownerConnections.getCompound(0)))) {
+                        continue;
+                    }
+                    CompoundTag crafterNbt = CrafterEntityData.get(index);
+                    Tag items = crafterNbt.getCompound("Inventory").get("Items");
+                    Tag grid = crafterNbt.getCompound("GroupedItems").get("Grid");
+                    if (!(items instanceof ListTag) || ((ListTag) items).size() != 0
+                            || !(grid instanceof ListTag) || ((ListTag) grid).size() != 0) {
+                        continue;
+                    }
+                    CrafterInputs.get(index).remove("Data");
+                    CrafterInputs.get(index).put("Controller", TagByte((byte) 1));
+                    CrafterBlocks.set(index, null);
+                    IsCraftController.set(index, 1);
+                }
+            }
             CrafterPos.addAll(CrafterPosFlow); //add these to end
 
             List<int[]> CrafterPosBack = new ArrayList<>();
@@ -835,6 +918,20 @@ public class NbtFunc {
             } catch (Exception ex) {
                 if (enable_debug)
                     ex.printStackTrace();
+                Cheat = true;
+                CheatLog.add(translateDirect("console.cheat.crafter.mismatch"));
+            }
+
+            // Create's safe schematic writer keeps the connectivity description,
+            // not a crafter's live inventory, grouped result, phase or countdown.
+            // Rebuild each retained crafter before the upload can be printed.
+            for (int index = 0; index < blocks.size(); index++) {
+                CompoundTag block = blocks.getCompound(index);
+                if (!"create:mechanical_crafter".equals(placedBlockId(block, palette))) continue;
+                if (!sanitizeCrafterNbt(block)) {
+                    Cheat = true;
+                    CheatLog.add(translateDirect("console.cheat.crafter.mismatch"));
+                }
             }
 
             //FluidTank Mismatch Check
@@ -1204,6 +1301,46 @@ public class NbtFunc {
             return "";
         }
     }
+
+    private static boolean sanitizeCrafterNbt(CompoundTag block) {
+        CompoundTag original = block.getCompound("nbt");
+        if (!"create:mechanical_crafter".equals(original.getString("id"))) return false;
+        CompoundTag input = original.getCompound("ConnectedInput");
+        Tag controller = input.get("Controller");
+        if (controller == null || !("0b".equals(controller.toString())
+                || "1b".equals(controller.toString()))) return false;
+        Tag data = input.get("Data");
+        if (data != null) {
+            if (!(data instanceof ListTag)) return false;
+            for (Tag raw : (ListTag) data) {
+                if (!(raw instanceof CompoundTag)) return false;
+                CompoundTag entry = (CompoundTag) raw;
+                int[] coordinates = new int[3];
+                String[] axes = {"X", "Y", "Z"};
+                for (int axis = 0; axis < axes.length; axis++) {
+                    Tag value = entry.get(axes[axis]);
+                    if (value == null) return false;
+                    try {
+                        coordinates[axis] = Integer.parseInt(value.toString());
+                    } catch (NumberFormatException ex) {
+                        return false;
+                    }
+                }
+                for (String key : new ArrayList<>(entry.getAllKeys())) entry.remove(key);
+                for (int axis = 0; axis < axes.length; axis++) {
+                    entry.put(axes[axis], TagInt(coordinates[axis]));
+                }
+            }
+        }
+        CompoundTag safeInput = Nbt.newCompoundTag();
+        safeInput.put("Controller", TagByte((byte) ("1b".equals(controller.toString()) ? 1 : 0)));
+        if (data != null) safeInput.put("Data", data);
+        CompoundTag safe = Nbt.newCompoundTag();
+        safe.put("id", TagString("create:mechanical_crafter"));
+        safe.put("ConnectedInput", safeInput);
+        block.put("nbt", safe);
+        return true;
+    }
     private static boolean isIsWhiteListMod(String id) {
         boolean Is_WhiteListMod = false;
         for (String modID : SortModId(white_list_mod)){
@@ -1235,6 +1372,28 @@ public class NbtFunc {
 
         Tag controllerTag = nbt.get("Controller");
         return controllerTag == null ? "{}" : controllerTag.toString();
+    }
+
+    private static String crafterTargetKey(int[] origin, CompoundTag offset) {
+        Tag xTag = offset.get("X");
+        Tag yTag = offset.get("Y");
+        Tag zTag = offset.get("Z");
+        if (xTag == null || yTag == null || zTag == null) {
+            return null;
+        }
+        try {
+            long x = (long) origin[0] + Integer.parseInt(xTag.toString());
+            long y = (long) origin[1] + Integer.parseInt(yTag.toString());
+            long z = (long) origin[2] + Integer.parseInt(zTag.toString());
+            if (x < Integer.MIN_VALUE || x > Integer.MAX_VALUE
+                    || y < Integer.MIN_VALUE || y > Integer.MAX_VALUE
+                    || z < Integer.MIN_VALUE || z > Integer.MAX_VALUE) {
+                return null;
+            }
+            return Arrays.toString(new int[]{(int) x, (int) y, (int) z});
+        } catch (NumberFormatException ex) {
+            return null;
+        }
     }
 
 }
