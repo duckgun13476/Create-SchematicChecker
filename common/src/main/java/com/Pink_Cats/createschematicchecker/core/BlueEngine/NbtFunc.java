@@ -373,10 +373,10 @@ public class NbtFunc {
 
                                     boolean consumedItemIsAir = consumedItem_id.equals("minecraft:air");
                                     // Copycats uses copycat_base plus an empty stack as its unfilled-material sentinel.
-                                    // Some valid exports serialize that empty stack as air x1 or a negative count;
-                                    // canonicalize it before applying the normal no-free-material rule.
-                                    if (consumedItemIsAir && inside_material.equals("create:copycat_base") && consumedItem_count <= 1) {
-                                        Item.put(countKey, TagByte((byte) 0));
+                                    // An unfilled base has no material requirement regardless of the serialized
+                                    // air count. Remove any attached item NBT as well as the invalid count.
+                                    if (consumedItemIsAir && inside_material.equals("create:copycat_base")) {
+                                        normalizeEmptyCopycatItem(Item, countKey);
                                         consumedItem_count = 0;
                                     }
                                     // A non-base layer with an air consumed item would otherwise be printed without
@@ -437,8 +437,8 @@ public class NbtFunc {
                                         boolean consumedItemIsAir = consumedItem_id.equals("minecraft:air");
                                         // See the single-material branch above. This is deliberately restricted to
                                         // Copycats' default copycat_base placeholder, not arbitrary air materials.
-                                        if (consumedItemIsAir && inside_material.equals("create:copycat_base") && consumedItem_count <= 1) {
-                                            consumedItem_inside.put(countKey, TagByte((byte) 0));
+                                        if (consumedItemIsAir && inside_material.equals("create:copycat_base")) {
+                                            normalizeEmptyCopycatItem(consumedItem_inside, countKey);
                                             consumedItem_count = 0;
                                         }
                                         // Repair forged air stacks to the material recorded for this layer. The
@@ -1356,6 +1356,14 @@ public class NbtFunc {
         block.put("nbt", safe);
         return true;
     }
+    private static void normalizeEmptyCopycatItem(CompoundTag item, String countKey) {
+        for (String key : new ArrayList<>(item.getAllKeys())) {
+            item.remove(key);
+        }
+        item.put("id", TagString("minecraft:air"));
+        item.put(countKey, TagByte((byte) 0));
+    }
+
     private static boolean isIsWhiteListMod(String id) {
         boolean Is_WhiteListMod = false;
         for (String modID : SortModId(white_list_mod)){
