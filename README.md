@@ -190,3 +190,9 @@ Special thanks to:
 ## License
 
 This project is licensed under GNU LGPL 3.0.
+
+## Development build
+
+Use `build.cmd` on Windows or `build.sh` on Linux/macOS to package all maintained versions (`allworkPackageAllVersions`). The legacy `packageAllVersions.bat` delegates to the same entry point.
+
+For an owner-local Nexus cache, create `%USERPROFILE%\.gradle\nexus-build.properties` (or `$HOME/.gradle/nexus-build.properties`) with `baseUrl=https://nexus.example.org/repository`. Without this file the launcher uses the project's official repositories. A dependency transport failure may trigger one official-online retry; compilation errors and missing artifacts do not. Explicit `--offline` never retries online. Run tests, game clients, and publishing tasks through the native Gradle wrapper instead.
