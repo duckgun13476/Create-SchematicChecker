@@ -950,6 +950,7 @@ public class NbtFunc {
                     }
                     CheatLog.add(translateDirect("console.cheat.FluidTank.mismatch")+"["+ControllerCount + "|" + FindTankCount + "]");
                     CheatLog.add("[FluidTank] cleared mismatched tanks: " + removedTankCount);
+                    Problem = true;
                 } else {
                     CheatLog.add(translateDirect("console.cheat.FluidTank.mismatch")+"["+ControllerCount + "|" + FindTankCount+"]");
                     Cheat = true;
