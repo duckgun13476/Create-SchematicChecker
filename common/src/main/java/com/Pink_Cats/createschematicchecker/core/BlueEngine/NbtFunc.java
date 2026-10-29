@@ -8,6 +8,10 @@ import com.pinkcats.torque.layer.net.minecraft.nbt.CompoundTag;
 import com.pinkcats.torque.layer.net.minecraft.nbt.ListTag;
 import com.pinkcats.torque.layer.net.minecraft.nbt.Nbt;
 import com.pinkcats.torque.layer.net.minecraft.nbt.Tag;
+import com.pinkcats.torque.layer.net.minecraft.core.registries.BuiltInRegistries;
+import com.pinkcats.torque.layer.net.minecraft.resources.ResourceLocation;
+import com.pinkcats.torque.layer.net.minecraft.world.item.Item;
+import com.pinkcats.torque.layer.TorqueLayer;
 
 import java.util.*;
 
@@ -333,7 +337,13 @@ public class NbtFunc {
                     }
 
                     //CopyCats Check
-                    if (id.contains("copycats:")) {
+                    if (id.startsWith("copycats:") || placedId.startsWith("copycats:")) {
+                        if (placedId.startsWith("copycats:")
+                                && block.getCompound("nbt").contains("id")
+                                && !id.startsWith("copycats:")) {
+                            Cheat = true;
+                            CheatLog.add(translateDirect("console.cheat.copycats") + "[block entity id mismatch]");
+                        }
 
                         if (!block.getCompound("nbt").toString().equals("{}")) {
 
@@ -377,15 +387,16 @@ public class NbtFunc {
                                     // A non-base layer with an air consumed item would otherwise be printed without
                                     // a material requirement. Repair the serialized stack to the layer material so
                                     // Copycats charges the same item that it displays.
-                                    if (consumedItemIsAir && !inside_material.equals("create:copycat_base")) {
-                                        Item.put("id", TagString(inside_material));
-                                        Item.put(countKey, TagByte((byte) 1));
+                                    if (consumedItemIsAir && !inside_material.equals("create:copycat_base")
+                                            && count != null && isKnownCopycatItem(inside_material)) {
+                                        normalizeCopycatConsumedItem(Item, inside_material, copycatCountKey());
                                         consumedItem_id = inside_material;
                                         consumedItem_count = 1;
                                         consumedItemIsAir = false;
                                     }
                                     int expectedCount = consumedItemIsAir ? 0 : 1;
-                                    if (!CopycatMaterialRequirement.matches(inside_material, consumedItem_id, consumedItem_count)) {
+                                    if (!CopycatMaterialRequirement.matches(inside_material, consumedItem_id, consumedItem_count)
+                                            || (!consumedItemIsAir && !isKnownCopycatItem(consumedItem_id))) {
                                         CompoundTag replace = block.getCompound("nbt")
                                                 .getCompound("Item");
                                         replace.put("id", TagString("minecraft:air"));
@@ -396,6 +407,8 @@ public class NbtFunc {
 
                                         CheatLog.add(translateDirect("console.cheat.copycats") + "[" + consumedItem_count + "|" + expectedCount + "][" + consumedItem_id + "|" + inside_material + "]");
                                         Cheat = true;
+                                    } else if (!consumedItemIsAir) {
+                                        normalizeCopycatConsumedItem(Item, consumedItem_id, copycatCountKey());
                                     }
 
 
@@ -405,6 +418,24 @@ public class NbtFunc {
                                 }
 
                             } else {
+
+                                // Copycats stores one consumed item for each distinct material item,
+                                // not one for every face. Collect already-paid materials before
+                                // interpreting empty stacks; compound key order is not authoritative.
+                                Set<String> paidMaterials = new HashSet<>();
+                                for (String key : material.getAllKeys()) {
+                                    CompoundTag layer = material.getCompound(key);
+                                    String layerMaterial = layer.getCompound("material").getString("Name");
+                                    CompoundTag layerItem = layer.getCompound("consumedItem");
+                                    String layerItemId = layerItem.getString("id");
+                                    Tag layerCount = layerItem.get("Count");
+                                    if (layerCount == null) layerCount = layerItem.get("count");
+                                    if (layerCount != null && layerMaterial.equals(layerItemId)
+                                            && StringToInt(layerCount.toString().replaceAll("[b;]", "")) == 1
+                                            && isKnownCopycatItem(layerItemId)) {
+                                        paidMaterials.add(layerMaterial);
+                                    }
+                                }
 
                                 for (String key : material.getAllKeys()) {
                                     CompoundTag plastic = material.getCompound(key);
@@ -437,18 +468,25 @@ public class NbtFunc {
                                             normalizeEmptyCopycatItem(consumedItem_inside, countKey);
                                             consumedItem_count = 0;
                                         }
-                                        // Repair forged air stacks to the material recorded for this layer. The
-                                        // normalized stack is consumed by Copycats during schematic printing.
+                                        // An existing paid layer covers another face with the same material.
+                                        // Otherwise repair only to a registered, non-air item; unknown IDs
+                                        // must not turn into a missing schematicannon requirement.
                                         if (consumedItemIsAir && !inside_material.equals("create:copycat_base")) {
-                                            consumedItem_inside.put("id", TagString(inside_material));
-                                            consumedItem_inside.put(countKey, TagByte((byte) 1));
-                                            consumedItem_id = inside_material;
-                                            consumedItem_count = 1;
-                                            consumedItemIsAir = false;
+                                            if (paidMaterials.contains(inside_material)) {
+                                                normalizeEmptyCopycatItem(consumedItem_inside, countKey);
+                                                consumedItem_count = 0;
+                                            } else if (inside_count != null && isKnownCopycatItem(inside_material)) {
+                                                normalizeCopycatConsumedItem(consumedItem_inside, inside_material, copycatCountKey());
+                                                consumedItem_id = inside_material;
+                                                consumedItem_count = 1;
+                                                consumedItemIsAir = false;
+                                                paidMaterials.add(inside_material);
+                                            }
                                         }
                                         int expectedCount = consumedItemIsAir ? 0 : 1;
-                                        // A material from another layer cannot satisfy this layer's requirement.
-                                        if (!CopycatMaterialRequirement.matches(inside_material, consumedItem_id, consumedItem_count)) {
+                                        if (!(consumedItemIsAir && paidMaterials.contains(inside_material))
+                                                && (!CopycatMaterialRequirement.matches(inside_material, consumedItem_id, consumedItem_count)
+                                                || (!consumedItemIsAir && !isKnownCopycatItem(consumedItem_id)))) {
 
                                             CompoundTag replace = plastic.getCompound("consumedItem");
                                             replace.put("id", TagString("minecraft:air"));
@@ -458,9 +496,10 @@ public class NbtFunc {
 
                                             CheatLog.add(translateDirect("console.cheat.copycats") + "[" + consumedItem_count + "|" + expectedCount + "][" + consumedItem_id + "|" + inside_material + "]");
                                             Cheat = true;
-
+                                        } else if (!consumedItemIsAir) {
+                                            normalizeCopycatConsumedItem(consumedItem_inside, consumedItem_id, copycatCountKey());
                                         }
-                                    } else if (!inside_material.equals("create:copycat_base")) {
+                                    } else if (!CopycatMaterialRequirement.isCovered(inside_material, paidMaterials)) {
                                         CheatLog.add(translateDirect("console.cheat.copycats") + "[missing consumedItem][" + inside_material + "]");
                                         Cheat = true;
                                     }
@@ -1305,6 +1344,16 @@ public class NbtFunc {
     }
 
 
+    private static boolean isKnownCopycatItem(String itemId) {
+        try {
+            ResourceLocation requested = ResourceLocation.parse(itemId);
+            Item registered = BuiltInRegistries.ITEM.get(requested);
+            return registered != null && !registered.isAir() && requested.equals(registered.id());
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
+    }
+
     private static String placedBlockId(CompoundTag block, ListTag palette) {
         Tag stateTag = block.get("state");
         if (stateTag == null) return "";
@@ -1356,6 +1405,18 @@ public class NbtFunc {
         block.put("nbt", safe);
         return true;
     }
+    private static String copycatCountKey() {
+        return TorqueLayer.platform().minecraftVersion().startsWith("1.21") ? "count" : "Count";
+    }
+
+    private static void normalizeCopycatConsumedItem(CompoundTag item, String itemId, String countKey) {
+        for (String key : new ArrayList<>(item.getAllKeys())) {
+            item.remove(key);
+        }
+        item.put("id", TagString(itemId));
+        item.put(countKey, "count".equals(countKey) ? TagInt(1) : TagByte((byte) 1));
+    }
+
     private static void normalizeEmptyCopycatItem(CompoundTag item, String countKey) {
         for (String key : new ArrayList<>(item.getAllKeys())) {
             item.remove(key);

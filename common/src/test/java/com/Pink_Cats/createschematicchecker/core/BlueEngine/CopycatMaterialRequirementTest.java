@@ -1,5 +1,7 @@
 package com.Pink_Cats.createschematicchecker.core.BlueEngine;
 
+import java.util.Collections;
+
 public final class CopycatMaterialRequirementTest {
     private CopycatMaterialRequirementTest() {
     }
@@ -11,6 +13,10 @@ public final class CopycatMaterialRequirementTest {
         check(!CopycatMaterialRequirement.matches("minecraft:stone", "minecraft:air", 0));
         check(CopycatMaterialRequirement.matches("create:copycat_base", "minecraft:air", 0));
         check(!CopycatMaterialRequirement.matches("create:copycat_base", "minecraft:air", 1));
+        check(CopycatMaterialRequirement.isCovered("create:copycat_base", Collections.<String>emptySet()));
+        check(CopycatMaterialRequirement.isCovered("minecraft:stone", Collections.singleton("minecraft:stone")));
+        check(!CopycatMaterialRequirement.isCovered("minecraft:oak_planks", Collections.singleton("minecraft:stone")));
+        check(!CopycatMaterialRequirement.isCovered("minecraft:stone", Collections.<String>emptySet()));
     }
 
     private static void check(boolean condition) {
