@@ -1164,6 +1164,9 @@ public class NbtFunc {
         boolean WhiteListModFiltered = false;
         Map<String, Object> result = new HashMap<>();
         String beforeData = data == null ? "null" : data.toString();
+        Set<String> originalPalettePropertyKeys = type.equals("palette") && data != null
+                ? new HashSet<>(data.getCompound("Properties").getAllKeys())
+                : Collections.emptySet();
         String blockHandleLogPrefix = "[BaseBlockHandle][SEQ=" + (sequence + 1) + "] ";
 
         if (type.equals("entity")) {
@@ -1263,7 +1266,6 @@ public class NbtFunc {
                 if (!isIsWhiteListMod(id)) {
                     //Clear because not need!
                     Message.debug(blockHandleLogPrefix + "Blocked by whitelist mod filter: palette id=" + id);
-                    String beforeWhiteListFilter = data == null ? "null" : data.toString();
                     CompoundTag Properties = null;
                     if (data != null) {
                         Properties = data.getCompound("Properties");
@@ -1272,11 +1274,13 @@ public class NbtFunc {
                             for (String key : Properties.getAllKeys()) {
                                 String TagValue = Properties.get(key).toString();
                                 if (TagValue.contains("true") || TagValue.contains("false")) {
+                                    WhiteListModFiltered |= originalPalettePropertyKeys.contains(key);
                                     Properties.remove(key);
                                     next = true;
                                     break;
                                 }
                                 if (isValidTagValue(TagValue)) {
+                                    WhiteListModFiltered |= originalPalettePropertyKeys.contains(key);
                                     Properties.remove(key);
                                     next = true;
                                     break;
@@ -1291,8 +1295,6 @@ public class NbtFunc {
 
 
                     }
-                    WhiteListModFiltered = !Objects.equals(beforeWhiteListFilter, data == null ? "null" : data.toString());
-
                 }
             }
 
