@@ -47,7 +47,7 @@ public class CheckBlueprint {
         );
         SchematicScanTasks.submit(
                 () -> processor.handle(event.SchematicPath, event.SchematicId, playerName),
-                () -> applyResult(player, event.SchematicId, false)
+                () -> applyResult(player, event.SchematicPath, false)
         );
     }
 
