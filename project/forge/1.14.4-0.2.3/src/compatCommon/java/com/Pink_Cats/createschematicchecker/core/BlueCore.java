@@ -60,9 +60,11 @@ public class BlueCore {
                 reportSample(nbt_data, User, Blueprint, IsCheat ? "Cheat" : "Problem");
             }
 
-            Message.diag("[Diag][BlueCore][WRITEBACK] outputDir=" + DefaultPath + User + "/"
-                    + ", outputFile=" + Blueprint);
-            CompoundTag_to_Path(S_tag(result.get("nbt_data")), DefaultPath + User + "/", Blueprint);
+            if (!CannotCheck) {
+                Message.diag("[Diag][BlueCore][WRITEBACK] outputDir=" + DefaultPath + User + "/"
+                        + ", outputFile=" + Blueprint);
+                CompoundTag_to_Path(S_tag(result.get("nbt_data")), DefaultPath + User + "/", Blueprint);
+            }
 
             return result;
         } catch (java.util.zip.ZipException e) {

@@ -82,9 +82,11 @@ public class BlueCore {
 
             //SchematicOutput(S_tag(result.get("nbt_data")));
 
-            Message.diag("[Diag][BlueCore][WRITEBACK] outputDir=" + DefaultPath+User+"/"
-                    + ", outputFile=" + Blueprint);
-            CompoundTag_to_Path(S_tag(result.get("nbt_data")), DefaultPath+User+"/",Blueprint);
+            if (!CannotCheck) {
+                Message.diag("[Diag][BlueCore][WRITEBACK] outputDir=" + DefaultPath+User+"/"
+                        + ", outputFile=" + Blueprint);
+                CompoundTag_to_Path(S_tag(result.get("nbt_data")), DefaultPath+User+"/",Blueprint);
+            }
 
 
             return result;
