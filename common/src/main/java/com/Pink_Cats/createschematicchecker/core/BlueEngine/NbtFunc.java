@@ -1248,7 +1248,7 @@ public class NbtFunc {
             if (TEST_DEBUG_ID) {Message.FE("ID: " + id);}
 
 
-            if (HasBanBlock) {
+            if (HasBanBlock && !data.isEmpty()) {
                 if (isInBanBlock(id)) {
                     Message.debug(blockHandleLogPrefix + "Blocked by ban list: id=" + id);
                 }

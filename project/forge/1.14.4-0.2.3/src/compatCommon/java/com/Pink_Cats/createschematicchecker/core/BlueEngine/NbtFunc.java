@@ -284,7 +284,12 @@ public class NbtFunc {
                     }
 
                     if (block != null) {
-                        blocks.set(i, block);
+                        if (block.isEmpty()) {
+                            blocks.remove(i);
+                            i--;
+                        } else {
+                            blocks.set(i, block);
+                        }
                     }
                 } catch (Exception e) {
                     if (enable_debug) {
@@ -684,7 +689,7 @@ public class NbtFunc {
                 Message.FE("ID: " + id);
             }
 
-            if (HasBanBlock) {
+            if (HasBanBlock && !data.isEmpty()) {
                 MapData = ClearBanBlock(data, "block", sequence, PaletteBlockData);
                 data = S_tag(MapData.get("Data"));
                 IsNotMatch = S_bool(MapData.get("IsNotMatch")) || IsNotMatch;

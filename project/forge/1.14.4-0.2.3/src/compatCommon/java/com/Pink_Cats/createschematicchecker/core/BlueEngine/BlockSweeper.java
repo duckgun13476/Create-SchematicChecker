@@ -55,6 +55,7 @@ public class BlockSweeper {
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
+                        throw new IllegalStateException("Schematic ID cleanup rule failed", e);
                     }
                 }
             }
@@ -114,6 +115,7 @@ public class BlockSweeper {
                                 Message.debug(Data);
                                 e.printStackTrace();
                             }
+                            throw new IllegalStateException("Schematic cleanup rule failed", e);
                         }
                     }
                 } else if (type.contains("palette")) {
@@ -175,10 +177,8 @@ public class BlockSweeper {
             result.put("Data", Data);
             return result;
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Schematic block cleanup failed", e);
         }
-
-        return new HashMap<String, Object>();
     }
 
     public static boolean TagSweepHelper(CompoundTag Data, String HasTag) {

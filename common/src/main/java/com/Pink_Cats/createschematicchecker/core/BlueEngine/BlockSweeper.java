@@ -69,6 +69,7 @@ public class BlockSweeper {
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
+                        throw new IllegalStateException("Schematic ID cleanup rule failed", e);
                     }
 
                 }
@@ -138,6 +139,7 @@ public class BlockSweeper {
                                 Message.debug(Data);
                                 e.printStackTrace();
                             }
+                            throw new IllegalStateException("Schematic cleanup rule failed", e);
                         }
 
                     }
@@ -210,10 +212,8 @@ public class BlockSweeper {
             result.put("Data", Data);
             return result;
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Schematic block cleanup failed", e);
         }
-
-        return Map.of();
     }
 
 
