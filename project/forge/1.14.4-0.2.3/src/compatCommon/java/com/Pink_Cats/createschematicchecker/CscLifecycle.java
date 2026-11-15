@@ -46,6 +46,7 @@ public class CscLifecycle {
         SchematicScanTasks.startServer();
         OnlineTasks.startServer();
         injectCreateConfig();
+        com.Pink_Cats.createschematicchecker.audit.CscBatchService.serverStarted();
         CSC_MES.reopen();
         CSC_WARN.reopen();
         Message.FM("   _____  _____  _____ ");
@@ -58,6 +59,7 @@ public class CscLifecycle {
     }
 
     public void serverStopping() {
+        com.Pink_Cats.createschematicchecker.audit.CscBatchService.serverStopping();
         SchematicScanTasks.stopServer();
         OnlineTasks.stopServer();
         CSC_Variables_Save();
@@ -87,6 +89,7 @@ public class CscLifecycle {
     }
 
     private void injectCreateConfig() {
+        com.Pink_Cats.createschematicchecker.audit.ScanEpoch.beginMutation();
         try {
             CannonDelay = createConfig.cannonDelay();
             MaxBelt = createConfig.maxBeltLength();
@@ -97,6 +100,8 @@ public class CscLifecycle {
             CreateVersion = ConfigRegister.create_chain_conveyor_length >= 0 ? "6.0" : "0.5";
         } catch (Exception ex) {
             Message.FE(translateDirect("console.ConfigInjectCreateError"));
+        } finally {
+            com.Pink_Cats.createschematicchecker.audit.ScanEpoch.endMutation();
         }
     }
 }

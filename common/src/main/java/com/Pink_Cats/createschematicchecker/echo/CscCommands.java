@@ -13,6 +13,18 @@ public class CscCommands {
                 .requiresPermission(4)
                 .then(registrar.literal("reload").executes(CscCommandActions::reload))
                 .then(registrar.literal("help").executes(CscCommandActions::help))
+                .then(registrar.literal("scan")
+                        .then(registrar.literal("start")
+                                .then(registrar.stringArgument("path").executesWithArguments(
+                                        (sender, args) -> CscCommandActions.scanStart(sender, args.getString("path")))))
+                        .then(registrar.literal("status").executes(CscCommandActions::scanStatus))
+                        .then(registrar.literal("stop").executes(CscCommandActions::scanStop))
+                        .then(registrar.literal("detail")
+                                .then(registrar.stringArgument("hash").executesWithArguments(
+                                        (sender, args) -> CscCommandActions.scanDetail(sender, args.getString("hash")))))
+                        .then(registrar.literal("ack")
+                                .then(registrar.stringArgument("hash").executesWithArguments(
+                                        (sender, args) -> CscCommandActions.scanAck(sender, args.getString("hash"))))))
                 .then(registrar.literal("DisableTemp").executes(CscCommandActions::disable))
                 .then(registrar.literal("notice")
                         .then(registrar.literal("whitelistid")

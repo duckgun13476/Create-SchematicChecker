@@ -230,9 +230,7 @@ public class ConfigValue {
     }
 
     public static String[] processArrayString(String strValue) {
-        strValue = strValue.replaceAll("[\\[\\]\" {}XYZ]", "");
-        strValue = trimALL(strValue);
-        return strValue.split(",");
+        return TomlStringArray.parse(strValue);
     }
 
     public static String[] processArrayPos(String strValue) {

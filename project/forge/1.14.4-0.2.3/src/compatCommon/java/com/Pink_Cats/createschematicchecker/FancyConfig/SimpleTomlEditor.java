@@ -151,10 +151,11 @@ public class SimpleTomlEditor {
                                 i += 1;
                             }
                             if (line.trim().contains("=")) {
-                                key_line = new StringBuilder(line.trim().split("=", 2)[1].trim().replace("\"", ""));
+                                String rawValue = line.trim().split("=", 2)[1].trim();
+                                key_line = new StringBuilder(value instanceof String[] ? rawValue : rawValue.replace("\"", ""));
                                 if (line.trim().contains("[")) {
                                     content.append(line).append(System.lineSeparator());
-                                    for (int o = 0; o < 100; o++) {
+                                    for (int o = 0; o < 100 && !TomlStringArray.isComplete(key_line.toString()); o++) {
                                         String NextLine = reader.readLine();
                                         if (NextLine == null) {
                                             break;
@@ -165,8 +166,8 @@ public class SimpleTomlEditor {
                                             continue;
                                         }
 
-                                        key_line.append(NextLine);
-                                        if (NextLine.contains("]")) {
+                                        key_line.append('\n').append(NextLine);
+                                        if (TomlStringArray.isComplete(key_line.toString())) {
                                             break;
                                         }
                                     }

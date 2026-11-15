@@ -34,6 +34,7 @@ public class NbtFunc {
         boolean Problem = false;
         boolean IsNotMatch = false;
         boolean CannotCheck = false;
+        boolean WhiteListModFiltered = false;
         int RemovedMalformedBeltCount = 0;
         try {
             ListTag palette = nbt_data.getList("palette", 10);
@@ -42,6 +43,7 @@ public class NbtFunc {
                 paletteItemResult = BaseBlockHandle(paletteItem, "palette", palette, i, CheatLog);
                 paletteItem = S_tag(paletteItemResult.get("Data"));
                 Cheat = S_bool(paletteItemResult.get("Cheat")) || Cheat;
+                WhiteListModFiltered = S_bool(paletteItemResult.get("WhiteListModFiltered")) || WhiteListModFiltered;
 
                 IsNotMatch = S_bool(paletteItemResult.get("IsNotMatch")) || IsNotMatch;
                 if (paletteItem != null) {
@@ -275,6 +277,7 @@ public class NbtFunc {
 
                         block = S_tag(blockResult.get("Data"));
                         Cheat = S_bool(blockResult.get("Cheat")) || Cheat;
+                        WhiteListModFiltered = S_bool(blockResult.get("WhiteListModFiltered")) || WhiteListModFiltered;
                         IsNotMatch = S_bool(blockResult.get("IsNotMatch")) || IsNotMatch;
                         Message.diag("[Diag][NbtFunc][BASE_BLOCK_RESULT] index=" + i
                                 + ", id=" + id
@@ -588,6 +591,7 @@ public class NbtFunc {
         result.put("Problem", Problem);
         result.put("nbt_data", nbt_data);
         result.put("Cheat", Cheat);
+        result.put("WhiteListModFiltered", WhiteListModFiltered);
         result.put("RemovedMalformedBeltCount", RemovedMalformedBeltCount);
         Message.diag("[Diag][NbtFunc][FINAL] cheat=" + Cheat
                 + ", problem=" + Problem
@@ -624,6 +628,7 @@ public class NbtFunc {
         boolean Cheat = false;
         boolean HasBanBlock = false;
         boolean IsNotMatch = false;
+        boolean WhiteListModFiltered = false;
         Map<String, Object> result = new HashMap<>();
         String beforeData = data == null ? "null" : data.toString();
 
@@ -681,6 +686,7 @@ public class NbtFunc {
             String id = BlockGetId(data, PaletteBlockData);
             if (white_list_mod_enable) {
                 if (!isIsWhiteListMod(id)) {
+                    WhiteListModFiltered = !data.isEmpty();
                     data = Nbt.newCompoundTag();
                 }
             }
@@ -708,11 +714,13 @@ public class NbtFunc {
                                 String TagValue = Properties.get(key).toString();
                                 if (TagValue.contains("true") || TagValue.contains("false")) {
                                     Properties.remove(key);
+                                    WhiteListModFiltered = true;
                                     next = true;
                                     break;
                                 }
                                 if (isValidTagValue(TagValue)) {
                                     Properties.remove(key);
+                                    WhiteListModFiltered = true;
                                     next = true;
                                     break;
                                 }
@@ -752,6 +760,7 @@ public class NbtFunc {
         result.put("Cheat", Cheat);
         result.put("Data", data);
         result.put("IsNotMatch", IsNotMatch);
+        result.put("WhiteListModFiltered", WhiteListModFiltered);
         Message.diag("[Diag][NbtFunc][BASE_HANDLE] type=" + type
                 + ", sequence=" + sequence
                 + ", cheat=" + Cheat

@@ -373,6 +373,8 @@ public class ConfigRegister {
     }
 
     public static List<String> CSC_INIT(List<String> log) {
+        com.Pink_Cats.createschematicchecker.audit.ScanEpoch.beginMutation();
+        try {
         white_list_mod = WHITE_LIST_MOD.getDefaultValue();
         white_list_mod_enable = WHITE_LIST_MOD_ENABLE.getDefaultValue();
         white_list_mod_notice = WHITE_LIST_MOD_NOTICE.getDefaultValue();
@@ -406,9 +408,12 @@ public class ConfigRegister {
         syncConfigComments();
         UpdateRuleThread(log);
         return log;
+        } finally { com.Pink_Cats.createschematicchecker.audit.ScanEpoch.endMutation(); }
     }
 
     public static List<String> CSC_RELOAD() {
+        com.Pink_Cats.createschematicchecker.audit.ScanEpoch.beginMutation();
+        try {
         ensureValidConfigToml();
         Message.FM(translateDirect("console.reload1"));
         List<String> list = new ArrayList<String>();
@@ -444,6 +449,7 @@ public class ConfigRegister {
         CSC_INIT(list);
         Message.FM(translateDirect("console.reload2"));
         return list;
+        } finally { com.Pink_Cats.createschematicchecker.audit.ScanEpoch.endMutation(); }
     }
 
     /** Keep migrated report transport settings in sync with the runtime values. */
@@ -470,15 +476,21 @@ public class ConfigRegister {
     }
 
     public static void setWhiteListModeNotice(boolean enabled) {
+        com.Pink_Cats.createschematicchecker.audit.ScanEpoch.beginMutation();
+        try {
         white_list_mod_notice = enabled;
         WHITE_LIST_MOD_NOTICE.setValue(enabled);
         tomlEditor.setScalarValue(WHITE_LIST_MOD_NOTICE.getKey(), enabled);
+        } finally { com.Pink_Cats.createschematicchecker.audit.ScanEpoch.endMutation(); }
     }
 
     public static void setWhiteListModEnable(boolean enabled) {
+        com.Pink_Cats.createschematicchecker.audit.ScanEpoch.beginMutation();
+        try {
         white_list_mod_enable = enabled;
         WHITE_LIST_MOD_ENABLE.setValue(enabled);
         tomlEditor.setScalarValue(WHITE_LIST_MOD_ENABLE.getKey(), enabled);
+        } finally { com.Pink_Cats.createschematicchecker.audit.ScanEpoch.endMutation(); }
     }
 
     private static void ensureValidConfigToml() {

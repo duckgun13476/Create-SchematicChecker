@@ -6,10 +6,12 @@ import com.pinkcats.torque.layer.net.minecraft.nbt.CompoundTag;
 import com.pinkcats.torque.layer.net.minecraft.nbt.Nbt;
 
 import java.io.File;
+import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,7 +64,7 @@ public class BlueCore {
                 CompoundTag_to_Path(nbt_data, "config/CSC/backup/"+User+"/",getCurrentDateTime()+Blueprint);
             }
 
-            Map<String,Object> result = MainCheck.NBTCheck(nbt_data,CheatLog);
+            Map<String,Object> result = scanCompound(nbt_data, CheatLog);
             boolean CannotCheck = S_bool(result.get("CannotCheck"));
             boolean IsCheat = S_bool(result.get("Cheat"));
             boolean IsProblem = S_bool(result.get("Problem"));
@@ -102,6 +104,32 @@ public class BlueCore {
             Message.FW("Wrong in BlueCore" + DefaultPath);
             return cannotCheckResult();
         }
+    }
+
+    /** Read and check one schematic without performing upload, backup, report or writeback. */
+    public Map<String, Object> scanPath(Path path, List<String> cheatLog) {
+        try {
+            return scanCompound(Path_to_CompoundTag(path.toString()), cheatLog);
+        } catch (Exception error) {
+            if (isTruncatedGzipNbt(error)) {
+                return cannotCheckResult(TRUNCATED_GZIP_NBT);
+            }
+            return cannotCheckResult();
+        }
+    }
+
+    /** Scan the same immutable byte snapshot that the caller hashes for its ledger. */
+    public Map<String, Object> scanBytes(byte[] bytes, List<String> cheatLog) {
+        try (ByteArrayInputStream input = new ByteArrayInputStream(bytes)) {
+            return scanCompound(Nbt.readCompressed(input), cheatLog);
+        } catch (Exception error) {
+            return cannotCheckResult(isTruncatedGzipNbt(error) ? TRUNCATED_GZIP_NBT : "scan_input_error");
+        }
+    }
+
+    /** Check the supplied in-memory NBT. The checker may sanitize this object. */
+    public Map<String, Object> scanCompound(CompoundTag nbtData, List<String> cheatLog) {
+        return MainCheck.NBTCheck(nbtData, cheatLog);
     }
 
     private Map<String, Object> cannotCheckResult() {

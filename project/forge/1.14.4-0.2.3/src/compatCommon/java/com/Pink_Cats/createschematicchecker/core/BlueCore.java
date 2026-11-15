@@ -6,6 +6,8 @@ import com.pinkcats.torque.layer.net.minecraft.nbt.CompoundTag;
 import com.pinkcats.torque.layer.net.minecraft.nbt.Nbt;
 
 import java.io.File;
+import java.io.ByteArrayInputStream;
+import java.io.EOFException;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -27,6 +29,27 @@ public class BlueCore {
     public static final String TRUNCATED_GZIP_NBT = "truncated_gzip_nbt";
 
     NbtFunc MainCheck = new NbtFunc();
+
+    /** Check the same in-memory input that was hashed, without file or report side effects. */
+    public Map<String, Object> scanBytes(byte[] bytes, List<String> cheatLog) {
+        try (ByteArrayInputStream input = new ByteArrayInputStream(bytes)) {
+            return MainCheck.NBTCheck(Nbt.readCompressed(input), cheatLog);
+        } catch (Exception error) {
+            Map<String, Object> result = new HashMap<String, Object>();
+            result.put("CannotCheck", true);
+            result.put("Problem", true);
+            result.put("Cheat", false);
+            String reason = "scan_input_error";
+            for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+                if (cause instanceof EOFException && "Unexpected end of ZLIB input stream".equals(cause.getMessage())) {
+                    reason = TRUNCATED_GZIP_NBT;
+                    break;
+                }
+            }
+            result.put("FailureReason", reason);
+            return result;
+        }
+    }
 
     public Map<String, Object> SchematicBlueCore(String blueprintId, List<String> CheatLog) {
         String DefaultPath = "./schematics/uploaded/";

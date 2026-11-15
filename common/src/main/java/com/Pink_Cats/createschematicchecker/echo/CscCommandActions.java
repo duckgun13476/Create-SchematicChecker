@@ -21,6 +21,33 @@ public class CscCommandActions {
     public static long executionTime;
     public static final int SINGLE_SUCCESS = 1;
 
+    public static int scanStart(CommandSender sender, String path) {
+        try { return scanReply(sender, com.Pink_Cats.createschematicchecker.audit.CscBatchService.start(java.nio.file.Paths.get(path))); }
+        catch (IllegalArgumentException e) { return scanReply(sender, "Invalid scan path"); }
+    }
+
+    public static int scanStatus(CommandSender sender) {
+        return scanReply(sender, com.Pink_Cats.createschematicchecker.audit.CscBatchService.status());
+    }
+
+    public static int scanStop(CommandSender sender) {
+        return scanReply(sender, com.Pink_Cats.createschematicchecker.audit.CscBatchService.stop());
+    }
+
+    public static int scanAck(CommandSender sender, String hash) {
+        return scanReply(sender, com.Pink_Cats.createschematicchecker.audit.CscBatchService.acknowledge(hash));
+    }
+
+    public static int scanDetail(CommandSender sender, String hash) {
+        return scanReply(sender, com.Pink_Cats.createschematicchecker.audit.CscBatchService.detail(hash));
+    }
+
+    private static int scanReply(CommandSender sender, String text) {
+        Message.FM("[CSC scan] " + text);
+        send(sender, "[CSC scan] " + text, CommandColor.GREEN);
+        return SINGLE_SUCCESS;
+    }
+
     public static int reload(CommandSender sender) {
         try {
             long startTime = System.currentTimeMillis();
