@@ -151,6 +151,13 @@ public class NbtFunc {
                     CompoundTag block = blocks.getCompound(i);
                     String id = BlockGetId(block, palette);
                     String placedId = placedBlockId(block, palette);
+                    // A chest with no block-entity id cannot be trusted. Keep the
+                    // placed chest, but discard all of its unverified payload.
+                    if ("minecraft:chest".equals(placedId)
+                            && block.get("nbt") instanceof CompoundTag
+                            && !block.getCompound("nbt").contains("id")) {
+                        block.remove("nbt");
+                    }
                     int crafterIndex = -1;
                     boolean idOnlyBelt = false;
                     blockCounts.put(id, blockCounts.getOrDefault(id, 0) + 1);

@@ -69,6 +69,11 @@ public class NbtFunc {
                 try {
                     CompoundTag block = blocks.getCompound(i);
                     String id = BlockGetId(block, palette);
+                    if ("minecraft:chest".equals(id)
+                            && block.get("nbt") instanceof CompoundTag
+                            && !block.getCompound("nbt").contains("id")) {
+                        block.remove("nbt");
+                    }
                     boolean idOnlyBelt = false;
                     blockCounts.put(id, blockCounts.getOrDefault(id, 0) + 1);
                     Message.diag("[Diag][NbtFunc][BLOCK] index=" + i
