@@ -61,12 +61,17 @@ public final class BatchScanner {
 
     public Summary run(Iterable<Path> paths, ScanLedger ledger, Check checker, int threads, long maxBytes,
                        EnvironmentCheck environmentCheck) throws Exception {
+        return run(paths, ledger, checker, threads, maxBytes, environmentCheck, false);
+    }
+
+    public Summary run(Iterable<Path> paths, ScanLedger ledger, Check checker, int threads, long maxBytes,
+                       EnvironmentCheck environmentCheck, boolean collectAll) throws Exception {
         if (threads < 1 || threads > 16 || maxBytes < 1 || maxBytes > Integer.MAX_VALUE)
             throw new IllegalArgumentException("Invalid scan bounds");
         Summary summary = new Summary();
         Set<String> known = new HashSet<>(ledger.snapshot().keySet());
         for (ScanLedger.Result result : ledger.snapshot().values()) {
-            if (needsReview(result.status) && !result.reviewed) {
+            if (!collectAll && needsReview(result.status) && !result.reviewed) {
                 summary.stoppedForReview = true;
                 return summary;
             }
@@ -98,7 +103,7 @@ public final class BatchScanner {
                             try {
                                 Outcome result = checker.scan(source, bytes);
                                 if (result == null) throw new IOException("Scanner returned no result");
-                                if (needsReview(result.status)) stop();
+                                if (!collectAll && needsReview(result.status)) stop();
                                 ledger.record(hash, result.status, result.details);
                                 return result;
                             } catch (Exception | Error e) {
@@ -115,7 +120,7 @@ public final class BatchScanner {
                 try {
                     Outcome result = future.get();
                     summary.scanned++;
-                    if (needsReview(result.status)) summary.stoppedForReview = true;
+                    if (!collectAll && needsReview(result.status)) summary.stoppedForReview = true;
                 } catch (java.util.concurrent.ExecutionException e) {
                     stop();
                     if (failure == null) failure = new IOException("Scan worker failed", e.getCause());

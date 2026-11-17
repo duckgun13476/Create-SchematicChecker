@@ -18,6 +18,8 @@ public final class CscScanCommandRegistrationTest {
         Node scan = root.child("scan");
         if (!scan.child("start").child("$path").argumentAction)
             throw new AssertionError("path argument is not registered");
+        if (!scan.child("startall").child("$path").argumentAction)
+            throw new AssertionError("full scan path argument is not registered");
         if (!scan.child("ack").child("$hash").argumentAction || !scan.child("detail").child("$hash").argumentAction)
             throw new AssertionError("hash argument is not registered");
         if (!scan.child("status").action || !scan.child("stop").action)

@@ -55,7 +55,12 @@ public final class CscBatchService {
 
     public static String start(Path directory) {
         if (directory == null) return "Missing directory";
-        return schedule(() -> runBatch(directory), "preparing scan");
+        return schedule(() -> runBatch(directory, false), "preparing scan");
+    }
+
+    public static String startAll(Path directory) {
+        if (directory == null) return "Missing directory";
+        return schedule(() -> runBatch(directory, true), "preparing full scan");
     }
 
     public static String acknowledge(String hash) {
@@ -85,7 +90,7 @@ public final class CscBatchService {
         }
     }
 
-    private static void runBatch(Path requested) {
+    private static void runBatch(Path requested, boolean collectAll) {
         try {
             if (Files.isSymbolicLink(requested)) throw new IOException("Input directory must not be a symbolic link");
             Path root = requested.toRealPath(LinkOption.NOFOLLOW_LINKS);
@@ -106,7 +111,7 @@ public final class CscBatchService {
                 Iterator<Path> iterator = walk.filter(path -> BatchScanner.isCandidate(root, path))
                         .iterator();
                 BatchScanner.Summary result = current.run(() -> iterator, ledger, new CoreScanCheck(env.epoch), 16, MAX_INPUT_BYTES,
-                        () -> { ScanEpoch.beginCheck(env.epoch); ScanEpoch.endCheck(); });
+                        () -> { ScanEpoch.beginCheck(env.epoch); ScanEpoch.endCheck(); }, collectAll);
                 ScanEpoch.beginCheck(env.epoch);
                 try {
                     setStatus("finished: scanned=" + result.scanned + ", duplicates=" + result.duplicates
@@ -114,7 +119,12 @@ public final class CscBatchService {
                             + "; ledger=" + ledgerPath);
                 } finally { ScanEpoch.endCheck(); }
             }
-        } catch (Exception error) { setStatus("failed: " + error.getClass().getSimpleName() + ": " + error.getMessage()); }
+        } catch (Exception error) {
+            Throwable cause = error;
+            for (int depth = 0; depth < 8 && cause.getCause() != null && cause.getCause() != cause; depth++) cause = cause.getCause();
+            setStatus("failed: " + error.getClass().getSimpleName() + ": " + error.getMessage()
+                    + "; rootCause=" + cause.getClass().getName());
+        }
     }
 
     private static void acknowledgeResult(String hash) {
@@ -182,11 +192,15 @@ public final class CscBatchService {
 
     private static String pending(Map<String, ScanLedger.Result> entries) {
         StringBuilder out = new StringBuilder();
+        int count = 0;
         for (Map.Entry<String, ScanLedger.Result> entry : entries.entrySet()) {
             ScanLedger.Result result = entry.getValue();
-            if (!"PASS".equals(result.status) && !result.reviewed)
-                out.append("; review=").append(entry.getKey()).append(':').append(result.status);
+            if (!"PASS".equals(result.status) && !result.reviewed) {
+                count++;
+                if (count <= 10) out.append("; review=").append(entry.getKey()).append(':').append(result.status);
+            }
         }
+        out.append("; pendingReview=").append(count);
         return out.toString();
     }
 

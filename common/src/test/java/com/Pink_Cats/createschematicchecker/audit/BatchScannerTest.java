@@ -118,6 +118,26 @@ public final class BatchScannerTest {
             }
         }
         Path filteredPath = root.resolve("filtered-ledger");
+        Path collectPath = root.resolve("collect-ledger");
+        try (ScanLedger ledger = new ScanLedger(collectPath, env)) {
+            BatchScanner.Summary result = new BatchScanner().run(files, ledger,
+                    (source, bytes) -> new BatchScanner.Outcome("REVIEW", source.toString()),
+                    4, 1024, () -> { }, true);
+            if (result.scanned != 16 || result.duplicates != 1 || result.stoppedForReview
+                    || ledger.snapshot().size() != 16)
+                throw new AssertionError("collect-all did not preserve all results");
+            for (ScanLedger.Result item : ledger.snapshot().values()) {
+                if (!"REVIEW".equals(item.status) || item.reviewed)
+                    throw new AssertionError("collect-all silently acknowledged an anomaly");
+            }
+        }
+        try (ScanLedger ledger = new ScanLedger(collectPath, env)) {
+            BatchScanner.Summary result = new BatchScanner().run(files, ledger,
+                    (source, bytes) -> { throw new AssertionError("duplicate rescanned"); },
+                    4, 1024, () -> { }, true);
+            if (result.scanned != 0 || result.duplicates != 17)
+                throw new AssertionError("collect-all restart did not deduplicate");
+        }
         try (ScanLedger ledger = new ScanLedger(filteredPath, env)) {
             BatchScanner.Summary result = new BatchScanner().run(files, ledger,
                     (source, bytes) -> new BatchScanner.Outcome("FILTERED", source.toString()), 1, 1024);

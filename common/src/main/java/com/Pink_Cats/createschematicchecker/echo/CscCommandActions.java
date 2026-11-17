@@ -26,6 +26,11 @@ public class CscCommandActions {
         catch (IllegalArgumentException e) { return scanReply(sender, "Invalid scan path"); }
     }
 
+    public static int scanStartAll(CommandSender sender, String path) {
+        try { return scanReply(sender, com.Pink_Cats.createschematicchecker.audit.CscBatchService.startAll(java.nio.file.Paths.get(path))); }
+        catch (IllegalArgumentException e) { return scanReply(sender, "Invalid scan path"); }
+    }
+
     public static int scanStatus(CommandSender sender) {
         return scanReply(sender, com.Pink_Cats.createschematicchecker.audit.CscBatchService.status());
     }

@@ -17,6 +17,9 @@ public class CscCommands {
                         .then(registrar.literal("start")
                                 .then(registrar.stringArgument("path").executesWithArguments(
                                         (sender, args) -> CscCommandActions.scanStart(sender, args.getString("path")))))
+                        .then(registrar.literal("startall")
+                                .then(registrar.stringArgument("path").executesWithArguments(
+                                        (sender, args) -> CscCommandActions.scanStartAll(sender, args.getString("path")))))
                         .then(registrar.literal("status").executes(CscCommandActions::scanStatus))
                         .then(registrar.literal("stop").executes(CscCommandActions::scanStop))
                         .then(registrar.literal("detail")
