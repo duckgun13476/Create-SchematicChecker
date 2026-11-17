@@ -22,6 +22,9 @@ public final class CopycatMaterialRequirementTest {
         check(CopycatMaterialRequirement.shouldFilterUnknown("missing:block", "minecraft:air", false, true));
         check(!CopycatMaterialRequirement.shouldFilterUnknown("create:copycat_base", "minecraft:air", false, true));
         check(!CopycatMaterialRequirement.shouldFilterUnknown("minecraft:stone", "minecraft:stone", true, true));
+        check(!CopycatMaterialRequirement.shouldFilterUnknown("aeronautics:pearlescent_levitite", "aeronautics:pearlescent_levitite", true, true));
+        check(CopycatMaterialRequirement.matches("aeronautics:pearlescent_levitite", "aeronautics:pearlescent_levitite", 1));
+        check(CopycatMaterialRequirement.shouldFilterUnknown("aeronautics:pearlescent_levitite", "aeronautics:pearlescent_levitite", false, false));
         check(!CopycatMaterialRequirement.shouldFilterUnknown("minecraft:stone", "minecraft:air", true, true));
     }
 

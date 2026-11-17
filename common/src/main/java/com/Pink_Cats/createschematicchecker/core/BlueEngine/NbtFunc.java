@@ -363,6 +363,10 @@ public class NbtFunc {
                                 CompoundTag Item = block.getCompound("nbt")
                                         .getCompound("Item");
 
+                                if ("create:copycat_base".equals(inside_material)
+                                        && !Item.isEmpty() && Item.get("id") == null) {
+                                    normalizeEmptyCopycatItem(Item, copycatCountKey());
+                                }
                                 String itemId = Item.getString("id");
                                 if (CopycatMaterialRequirement.shouldFilterUnknown(inside_material, itemId,
                                         isKnownCopycatItem(inside_material), isKnownCopycatItem(itemId))) {
@@ -460,6 +464,10 @@ public class NbtFunc {
 
 
                                     CompoundTag consumedItem_inside = plastic.getCompound("consumedItem");
+                                    if ("create:copycat_base".equals(inside_material)
+                                            && !consumedItem_inside.isEmpty() && consumedItem_inside.get("id") == null) {
+                                        normalizeEmptyCopycatItem(consumedItem_inside, copycatCountKey());
+                                    }
                                     String layerItemId = consumedItem_inside.getString("id");
                                     if (CopycatMaterialRequirement.shouldFilterUnknown(inside_material, layerItemId,
                                             isKnownCopycatItem(inside_material), isKnownCopycatItem(layerItemId))) {
