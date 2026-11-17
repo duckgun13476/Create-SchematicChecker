@@ -418,8 +418,13 @@ public class NbtFunc {
 
 
                                 } else if (!inside_material.equals("create:copycat_base")) {
-                                    CheatLog.add(translateDirect("console.cheat.copycats") + "[missing consumedItem][" + inside_material + "]");
-                                    Cheat = true;
+                                    if (isKnownCopycatItem(inside_material)) {
+                                        normalizeCopycatConsumedItem(Item, inside_material, copycatCountKey());
+                                        block.getCompound("nbt").put("Item", Item);
+                                    } else {
+                                        CheatLog.add(translateDirect("console.cheat.copycats") + "[missing consumedItem][" + inside_material + "]");
+                                        Cheat = true;
+                                    }
                                 }
 
                             } else {
@@ -513,8 +518,14 @@ public class NbtFunc {
                                             normalizeCopycatConsumedItem(consumedItem_inside, consumedItem_id, copycatCountKey());
                                         }
                                     } else if (!CopycatMaterialRequirement.isCovered(inside_material, paidMaterials)) {
-                                        CheatLog.add(translateDirect("console.cheat.copycats") + "[missing consumedItem][" + inside_material + "]");
-                                        Cheat = true;
+                                        if (isKnownCopycatItem(inside_material)) {
+                                            normalizeCopycatConsumedItem(consumedItem_inside, inside_material, copycatCountKey());
+                                            plastic.put("consumedItem", consumedItem_inside);
+                                            paidMaterials.add(inside_material);
+                                        } else {
+                                            CheatLog.add(translateDirect("console.cheat.copycats") + "[missing consumedItem][" + inside_material + "]");
+                                            Cheat = true;
+                                        }
                                     }
                                 }
                             }
