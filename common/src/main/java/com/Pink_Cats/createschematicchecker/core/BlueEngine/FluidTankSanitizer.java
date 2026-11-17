@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Keeps only uniquely occupied, non-overlapping complete tank groups. */
+/** Keeps complete tank groups and safely rebuilds uniquely isolated clipped members. */
 final class FluidTankSanitizer {
     // Create 6 uses a fixed width of three and defaults to 32 blocks of height.
     // A server may raise its height config; until that value is authoritative to
@@ -42,7 +42,9 @@ final class FluidTankSanitizer {
                 occupied.put(key, occupied.containsKey(key) ? occupied.get(key) + 1 : 1);
             }
             CompoundTag data = block.getCompound("nbt");
-            tanks.add(new Tank(pos, data.getInt("Size"), data.getInt("Height")));
+            tanks.add(new Tank(pos, data.getInt("Size"), data.getInt("Height"),
+                    data.contains("Controller") && !data.contains("Size") && !data.contains("Height")
+                            && "create:fluid_tank".equals(data.getString("id"))));
         }
 
         Map<String, Integer> claims = new HashMap<String, Integer>();
@@ -95,6 +97,7 @@ final class FluidTankSanitizer {
         }
 
         Set<String> safe = new HashSet<String>();
+        Set<String> isolated = new HashSet<String>();
         if (!unboundedShape) {
             for (List<String> group : groups) {
                 boolean valid = true;
@@ -107,8 +110,18 @@ final class FluidTankSanitizer {
                 }
                 if (valid) safe.addAll(group);
             }
+            // A clipped member with no controller claim can be rebuilt as an
+            // empty standalone tank. Never preserve its uploaded live NBT.
+            for (Tank tank : tanks) {
+                if (!tank.isClippedMember || tank.pos == null) continue;
+                String position = key(tank.pos[0], tank.pos[1], tank.pos[2]);
+                if (Integer.valueOf(1).equals(occupied.get(position)) && !claims.containsKey(position)) {
+                    safe.add(position);
+                    isolated.add(position);
+                }
+            }
         }
-        return new Result(tanks.size(), declared, safe, unboundedShape);
+        return new Result(tanks.size(), declared, safe, isolated, unboundedShape);
     }
 
     private static int[] position(CompoundTag block) {
@@ -165,11 +178,13 @@ final class FluidTankSanitizer {
         final int[] pos;
         final int size;
         final int height;
+        final boolean isClippedMember;
 
-        Tank(int[] pos, int size, int height) {
+        Tank(int[] pos, int size, int height, boolean isClippedMember) {
             this.pos = pos;
             this.size = size;
             this.height = height;
+            this.isClippedMember = isClippedMember;
         }
     }
 
@@ -178,11 +193,13 @@ final class FluidTankSanitizer {
         final long declaredCount;
         final boolean unboundedShape;
         private final Set<String> safePositions;
+        private final Set<String> isolatedPositions;
 
-        Result(int tankCount, long declaredCount, Set<String> safePositions, boolean unboundedShape) {
+        Result(int tankCount, long declaredCount, Set<String> safePositions, Set<String> isolatedPositions, boolean unboundedShape) {
             this.tankCount = tankCount;
             this.declaredCount = declaredCount;
             this.safePositions = safePositions;
+            this.isolatedPositions = isolatedPositions;
             this.unboundedShape = unboundedShape;
         }
 
@@ -206,6 +223,13 @@ final class FluidTankSanitizer {
                     CompoundTag original = block.getCompound("nbt");
                     CompoundTag safe = Nbt.newCompoundTag();
                     safe.put("id", Nbt.stringTag("create:fluid_tank"));
+                    if (isolatedPositions.contains(key(pos[0], pos[1], pos[2]))) {
+                        safe.put("Window", Nbt.byteTag((byte) 1));
+                        safe.put("Size", Nbt.intTag(1));
+                        safe.put("Height", Nbt.intTag(1));
+                        block.put("nbt", safe);
+                        continue;
+                    }
                     int width = original.getInt("Size");
                     int height = original.getInt("Height");
                     if (width > 0 && height > 0) {
