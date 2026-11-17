@@ -146,7 +146,6 @@ public class ConfigRegister {
                     "minecraft:chain_command_block",
                     "minecraft:repeating_command_block",
                     "minecraft:structure_block",
-                    "quark:grate",
                     "minecraft:kelp" })
 
             .comment(CommitBreak)
