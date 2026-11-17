@@ -99,7 +99,7 @@
   "console.cheat.belt.count": "不一致のコンベア ベルトの数がチートのしきい値を超えています! [Threshold | Actual Quantity]",
   "console.cheat.belt.mismatch": "コンベアベルトの数量が合わない！",
   "console.csc.belt.idOnlyRemoved": "不正な機械ベルトブロックを %d 個削除しました。この設計図のベルトは印刷されません。",
-  "console.csc.belt.idOnlyRejected": "機械ベルトのブロックエンティティデータには id しかなく、ベルトの削除は無効です。",
+  "console.csc.belt.idOnlyRejected": "機械ベルトのブロックエンティティデータが不完全で、ベルトの削除は無効です。",
   "csc.belt.idOnlyPlayer": "CSC は設計図から不正な機械ベルトを %d 個削除しました。これらのベルトは印刷されません。",
   "console.cheat.conveyor.angle": "チェーン駆動ホイールの角度が改ざんされ、45度を超えています。実際の：",
   "console.cheat.conveyor.distance": "チェーンドライブホイールの長さが構成ファイル [Actual Value | Configured Value] の上限を超えています",

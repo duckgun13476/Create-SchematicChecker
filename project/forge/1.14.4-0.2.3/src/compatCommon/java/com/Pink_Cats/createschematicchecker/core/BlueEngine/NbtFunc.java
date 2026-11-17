@@ -130,7 +130,8 @@ public class NbtFunc {
 
                     if (id.equals("create:belt")) {
                         CompoundTag beltNbt = block.getCompound("nbt");
-                        if (beltNbt.size() == 1 && "create:belt".equals(beltNbt.getString("id"))) {
+                        if ("create:belt".equals(beltNbt.getString("id"))
+                                && (!beltNbt.contains("Length") || !beltNbt.contains("Index"))) {
                             idOnlyBeltCount++;
                             idOnlyBelt = true;
                         } else {

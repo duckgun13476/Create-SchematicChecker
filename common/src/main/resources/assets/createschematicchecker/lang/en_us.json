@@ -99,7 +99,7 @@
   "console.cheat.belt.count": "Number of mismatched conveyor belts exceeds cheat threshold! [Threshold | Actual Quantity]",
   "console.cheat.belt.mismatch": "Conveyor belt quantity does not match!",
   "console.csc.belt.idOnlyRemoved": "Removed %d malformed mechanical belt blocks; no belts from this schematic will be printed.",
-  "console.csc.belt.idOnlyRejected": "Mechanical belt block-entity data contains only an id; belt removal is disabled.",
+  "console.csc.belt.idOnlyRejected": "Mechanical belt block-entity data is incomplete; belt removal is disabled.",
   "csc.belt.idOnlyPlayer": "CSC removed %d malformed mechanical belts from your schematic. Those belts will not be printed.",
   "console.cheat.conveyor.angle": "Chain drive wheel angle has been tampered with, exceeding 45 degrees. Actual:",
   "console.cheat.conveyor.distance": "Chain drive wheel length exceeds the upper limit in configuration file [Actual Value | Configured Value]",

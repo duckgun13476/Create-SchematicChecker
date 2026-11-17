@@ -259,10 +259,12 @@ public class NbtFunc {
                     //belt matcher
                     // A valid schematic export may omit every belt block-entity tag.
                     // Only belts with serialized data can participate in the
-                    // controller/length consistency check; partial data remains strict.
+                    // controller/length consistency check; missing length or index
+                    // follows the existing malformed-belt removal/rejection policy.
                     if (id.equals("create:belt") && !block.getCompound("nbt").isEmpty()) {
                         CompoundTag beltNbt = block.getCompound("nbt");
-                        if (beltNbt.size() == 1 && "create:belt".equals(beltNbt.getString("id"))) {
+                        if ("create:belt".equals(beltNbt.getString("id"))
+                                && (!beltNbt.contains("Length") || !beltNbt.contains("Index"))) {
                             idOnlyBeltCount++;
                             idOnlyBelt = true;
                         } else {
