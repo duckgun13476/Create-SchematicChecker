@@ -1,7 +1,5 @@
 package com.Pink_Cats.createschematicchecker.database;
 
-import com.Pink_Cats.createschematicchecker.lang.Message;
-
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -45,7 +43,7 @@ public class SingleLog {
         }
     }
 
-    public static SingleLog getInstance(String... customPath) {
+    public static synchronized SingleLog getInstance(String... customPath) {
         String targetPath = (customPath != null && customPath.length > 0 && customPath[0] != null)
                 ? customPath[0]
                 : DEFAULT_LOG_PATH;
@@ -58,7 +56,7 @@ public class SingleLog {
         return now.format(formatter);
     }
 
-    public void log(String message) {
+    public synchronized void log(String message) {
         if (message.equals(this.lastLogMessage)) {
             return;
         }
@@ -95,7 +93,7 @@ public class SingleLog {
 
             boolean archived = this.logFile.renameTo(archivedFile);
             if (archived) {
-                Message.FM("Log file archived successfully: " + archivedFile.getAbsolutePath());
+                System.out.println("Log file archived successfully: " + archivedFile.getAbsolutePath());
             } else {
                 System.err.println("Failed to archive log file: " + this.logFile.getAbsolutePath()
                         + " -> " + archivedFile.getAbsolutePath());
@@ -110,7 +108,7 @@ public class SingleLog {
         }
     }
 
-    public void close() {
+    public synchronized void close() {
         if (this.writer != null) {
             try {
                 this.writer.flush();
@@ -125,7 +123,7 @@ public class SingleLog {
         }
     }
 
-    public void reopen() {
+    public synchronized void reopen() {
         if (this.writer == null) {
             initWriter();
         }
