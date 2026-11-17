@@ -43,7 +43,8 @@ public class CheckBlueprint {
                 (id, pass, removedMalformedBeltCount) ->
                         applyResult(player, id, pass, removedMalformedBeltCount),
                 CheckBlueprint::broadcast,
-                CheckBlueprint::ExecuteSomeCmd
+                CheckBlueprint::ExecuteSomeCmd,
+                message -> runOnServerMainThread(player, () -> notifyCorrupt(player, message))
         );
         SchematicScanTasks.submit(
                 () -> processor.handle(event.SchematicPath, event.SchematicId, playerName),
@@ -133,6 +134,10 @@ public class CheckBlueprint {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) return new ArrayList<>();
         return new ArrayList<>(server.getPlayerList().getPlayers());
+    }
+
+    private static void notifyCorrupt(ServerPlayer player, String message) {
+        player.sendSystemMessage(Component.literal(message));
     }
 
     private static void notifyRemovedBelts(ServerPlayer player, int count) {

@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import static com.Pink_Cats.createschematicchecker.FancyConfig.ConfigRegister.*;
 import static com.Pink_Cats.createschematicchecker.core.BlueEngine.NbtInterFace.S_bool;
@@ -36,17 +37,20 @@ public class BlueprintUploadProcessor {
     private final ResultApplier resultApplier;
     private final CheatBroadcaster cheatBroadcaster;
     private final CommandRunner commandRunner;
+    private final Consumer<String> playerNotifier;
 
     public BlueprintUploadProcessor(
             BlueCore checker,
             ResultApplier resultApplier,
             CheatBroadcaster cheatBroadcaster,
-            CommandRunner commandRunner
+            CommandRunner commandRunner,
+            Consumer<String> playerNotifier
     ) {
         this.checker = checker;
         this.resultApplier = resultApplier;
         this.cheatBroadcaster = cheatBroadcaster;
         this.commandRunner = commandRunner;
+        this.playerNotifier = playerNotifier;
     }
 
     public void handle(String id, String schematicName, String playerName) {
@@ -90,11 +94,18 @@ public class BlueprintUploadProcessor {
 
             if (cannotCheck) {
                 if (BlueCore.TRUNCATED_GZIP_NBT.equals(checkResult.get("FailureReason"))) {
-                    Message.FE(translateDirect("console.csc.corruptTruncated"));
+                    String message = translateDirect("console.csc.corruptTruncated");
+                    Message.FE(message);
+                    resultApplier.apply(id, false, 0);
+                    try {
+                        playerNotifier.accept(message);
+                    } catch (RuntimeException error) {
+                        Message.FE("Failed to notify player of corrupt schematic: " + error);
+                    }
                 } else {
                     Message.FE(translateDirect("console.csc.cannotCheck"));
+                    resultApplier.apply(id, false, 0);
                 }
-                resultApplier.apply(id, false, 0);
                 return;
             }
 
