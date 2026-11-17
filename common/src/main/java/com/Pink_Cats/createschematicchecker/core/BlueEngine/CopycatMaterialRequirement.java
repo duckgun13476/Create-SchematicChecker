@@ -16,4 +16,9 @@ final class CopycatMaterialRequirement {
     static boolean isCovered(String materialId, Set<String> paidMaterials) {
         return "create:copycat_base".equals(materialId) || paidMaterials.contains(materialId);
     }
+
+    static boolean shouldFilterUnknown(String materialId, String itemId, boolean materialKnown, boolean itemKnown) {
+        return (!"create:copycat_base".equals(materialId) && !materialKnown)
+                || (!"minecraft:air".equals(itemId) && !itemId.isEmpty() && !itemKnown);
+    }
 }

@@ -356,8 +356,13 @@ public class NbtFunc {
                                 CompoundTag Item = block.getCompound("nbt")
                                         .getCompound("Item");
 
-
-                                if (!Item.toString().equals("{}")) {
+                                String itemId = Item.getString("id");
+                                if (CopycatMaterialRequirement.shouldFilterUnknown(inside_material, itemId,
+                                        isKnownCopycatItem(inside_material), isKnownCopycatItem(itemId))) {
+                                    clearUnknownCopycatMaterial(material, Item);
+                                    block.getCompound("nbt").put("Item", Item);
+                                    WhiteListModFiltered = true;
+                                } else if (!Item.toString().equals("{}")) {
                                     Tag count = Item.get("Count");
                                     String countKey = "Count";
                                     if (count == null) {
@@ -443,6 +448,14 @@ public class NbtFunc {
 
 
                                     CompoundTag consumedItem_inside = plastic.getCompound("consumedItem");
+                                    String layerItemId = consumedItem_inside.getString("id");
+                                    if (CopycatMaterialRequirement.shouldFilterUnknown(inside_material, layerItemId,
+                                            isKnownCopycatItem(inside_material), isKnownCopycatItem(layerItemId))) {
+                                        clearUnknownCopycatMaterial(plastic.getCompound("material"), consumedItem_inside);
+                                        plastic.put("consumedItem", consumedItem_inside);
+                                        WhiteListModFiltered = true;
+                                        continue;
+                                    }
                                     if (!consumedItem_inside.isEmpty()) {
                                         String consumedItem_id = NoQuotes(consumedItem_inside.get("id").toString());
                                         Tag inside_count = consumedItem_inside.get("Count");
@@ -1409,6 +1422,12 @@ public class NbtFunc {
     }
     private static String copycatCountKey() {
         return TorqueLayer.platform().minecraftVersion().startsWith("1.21") ? "count" : "Count";
+    }
+
+    private static void clearUnknownCopycatMaterial(CompoundTag material, CompoundTag item) {
+        for (String key : new ArrayList<>(material.getAllKeys())) material.remove(key);
+        material.put("Name", TagString("create:copycat_base"));
+        normalizeEmptyCopycatItem(item, copycatCountKey());
     }
 
     private static void normalizeCopycatConsumedItem(CompoundTag item, String itemId, String countKey) {
