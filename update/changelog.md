@@ -1,3 +1,23 @@
+## 3.30.59-release
+1. Add resumable, hash-deduplicated schematic batch scanning and review.
+2. Prevent unchecked or unsuccessfully cleaned schematics from being written back.
+3. Harden Copycats material payment checks while preserving valid shared materials.
+4. Match banned resource IDs accurately without substring collisions.
+5. Filter unknown Copycats materials and repair empty or incomplete layers.
+6. Restore missing Copycats material requirements for safe printing.
+7. Preserve valid lectern and linked typewriter ghost frequencies.
+8. Repair clipped fluid tanks as empty tanks and preserve valid tank groups.
+9. Fix mechanical crafter links, input lists, and stale members.
+10. Repair incomplete belts and correct chain-conveyor geometry checks.
+11. Handle unused malformed palette entries and remove emptied block data.
+12. Discard unidentified chest data without removing the chest block.
+13. Allow Quark grates in the default block rules.
+14. Notify uploaders when schematic data is truncated.
+15. Correct whitelist-filter reports and queue rejection paths.
+16. Fix concurrent scan log rotation.
+
+
+
 ## 2.27.47-release
 1. Fix Fabric 1.20.1 startup and world-entry crashes.
 2. Repair malformed schematic entries, glue, and belts while accepting valid data.
