@@ -1234,7 +1234,7 @@ public class NbtFunc {
         }
 
         String matchableText = type.equals("block")
-                ? LecternControllerGhostData.matchableText(data, PaletteBlockData)
+                ? TypewriterGhostData.matchableText(data, PaletteBlockData)
                 : data.toString();
         String HasTag = HasBanTag(matchableText);
         if (!HasTag.isEmpty()) {
