@@ -140,7 +140,7 @@ public class CheckBlueprint {
     }
 
     private static void notifyCorrupt(ServerPlayer player, String message) {
-        player.sendSystemMessage(Component.literal(message));
+        player.sendMessage(new TextComponent(message), Util.NIL_UUID);
     }
 
     private static void notifyRemovedBelts(ServerPlayer player, int count) {
