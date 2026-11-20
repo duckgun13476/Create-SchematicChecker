@@ -42,7 +42,11 @@ version = mod_version
 String runnerProjectPath = ':forge-1.16.5-0.3.2g'
 
 def runnerCommandLineFor = { String taskName ->
-    [fg5WrapperExecutable.absolutePath, "${runnerProjectPath}:${taskName}"]
+    def args = [fg5WrapperExecutable.absolutePath]
+    def init = System.getenv('MC_NEXUS_INIT_SCRIPT')
+    if (init && !System.getenv('MC_NEXUS_BYPASS')?.toBoolean()) args.addAll(['--init-script', init])
+    args.add("${runnerProjectPath}:${taskName}")
+    args
 }
 
 def registerRunnerTask = { String taskName, String groupName, String descriptionText, boolean attachStandardInput = false ->

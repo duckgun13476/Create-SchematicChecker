@@ -84,14 +84,17 @@ if (rawBase && !bypass && GradleVersion.current() >= GradleVersion.version('5.1'
             // Older Gradle versions may not expose the nullable .orNull accessor.
         }
         if (!settingsOwnsRepositories) attachProject(project.repositories)
-        // Plugins can insert the Mojang repository ahead of init-script
-        // repositories. Redirect that known upstream after configuration;
+        // Plugins can insert Mojang or Central ahead of init-script
+        // repositories. Redirect those known upstreams after configuration;
         // the next launcher attempt omits this init script for official fallback.
         project.afterEvaluate {
             [project.buildscript.repositories, project.repositories].each { repositories ->
                 repositories.withType(MavenArtifactRepository).each { repo ->
-                    if (repo.url?.host == 'libraries.minecraft.net') {
-                        repo.url = URI.create(root + 'mojang-libraries/')
+                    def proxyPath = ['libraries.minecraft.net': 'mojang-libraries',
+                                     'repo.maven.apache.org': 'maven-central',
+                                     'repo1.maven.org': 'maven-central'][repo.url?.host]
+                    if (proxyPath != null) {
+                        repo.url = URI.create(root + proxyPath + '/')
                         if (repo.hasProperty('allowInsecureProtocol')) repo.allowInsecureProtocol = base.scheme == 'http'
                     }
                 }
