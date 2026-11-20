@@ -18,6 +18,7 @@ if (rawBase && !bypass && GradleVersion.current() >= GradleVersion.version('5.1'
         [name:'MC_NEXUS_NEOFORGE', path:'neoforge-releases', groups:['net\\.neoforged(\\..*)?','de\\.oceanlabs\\.mcp(\\..*)?','org\\.parchmentmc(\\..*)?']],
         [name:'MC_NEXUS_FABRIC', path:'fabric', groups:['net\\.fabricmc(\\..*)?']],
         [name:'MC_NEXUS_CREATE', path:'createmod', groups:['com\\.simibubi\\.create','net\\.createmod(\\..*)?','dev\\.engine-room(\\..*)?']],
+        [name:'MC_NEXUS_TORQUE', path:'torque-api', groups:['com\\.pinkcats\\.torque(\\..*)?']],
         [name:'MC_NEXUS_MOJANG', path:'mojang-libraries', groups:['com\\.mojang(\\..*)?','net\\.minecraft(\\..*)?','net\\.java\\.dev\\.jna']],
         [name:'MC_NEXUS_CENTRAL', path:'maven-central', groups:['.*']],
         [name:'MC_NEXUS_PLUGIN_PORTAL', path:'gradle-plugin-portal', groups:['.*']]
