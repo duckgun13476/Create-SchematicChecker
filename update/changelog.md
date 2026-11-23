@@ -1,4 +1,4 @@
-## 3.30.59-release
+## 3.30.63-release
 1. Add resumable, hash-deduplicated schematic batch scanning and review.
 2. Prevent unchecked or unsuccessfully cleaned schematics from being written back.
 3. Harden Copycats material payment checks while preserving valid shared materials.
@@ -15,6 +15,10 @@
 14. Notify uploaders when schematic data is truncated.
 15. Correct whitelist-filter reports and queue rejection paths.
 16. Fix concurrent scan log rotation.
+17. Load the embedded TorqueAPI correctly on legacy Forge versions.
+18. Handle truncated schematic uploads safely on Forge 1.16.5.
+19. Fix corrupted schematic notifications on older Forge and Fabric versions.
+20. Remove the unused Forge 1.15.2 Mixin refmap warning.
 
 
 
