@@ -6,6 +6,12 @@ if (!embeddedTorqueNotation) {
 def embeddedTorqueConfiguration = configurations.maybeCreate('cscTorqueEmbedded')
 def embeddedTorqueOutputDir = layout.buildDirectory.dir('generated/cscTorqueContainedDeps')
 
+// Forge 1.14-1.16 does not discover ContainedDeps itself.  The locator must
+// be present only in these legacy artifacts, before ordinary mod discovery.
+def legacyEmbedRoot = new File(project.projectDir, '../../../legacy-forge-embed')
+sourceSets.main.java.srcDir new File(legacyEmbedRoot, 'src/main/java')
+sourceSets.main.resources.srcDir new File(legacyEmbedRoot, 'src/main/resources')
+
 embeddedTorqueConfiguration.canBeConsumed = false
 embeddedTorqueConfiguration.canBeResolved = true
 embeddedTorqueConfiguration.transitive = false
