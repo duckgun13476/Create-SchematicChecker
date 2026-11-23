@@ -52,8 +52,7 @@ public abstract class handleFinishedUploadMixin {
             remap = false
     )
     private void captureWorldPos(ServerPlayerEntity player, String schematic, CallbackInfo ci, String playerSchematicId,
-                                 ServerSchematicLoader.SchematicUploadEntry removed, DimensionPos dimpos,
-                                 BlockState blockState) {
+                                 DimensionPos dimpos, BlockState blockState) {
         TL_WORLD.set(dimpos == null ? null : dimpos.world);
         TL_POS.set(dimpos == null ? null : dimpos.pos);
         Message.diag("[Diag][UploadMixin][POS] playerSchematicId=" + playerSchematicId
