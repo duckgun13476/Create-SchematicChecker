@@ -66,6 +66,9 @@ configurations.configureEach {
 }
 
 mixin {
+    // Active 1.15.2 mixins target Create with remap=false and produce no
+    // refmap. If a remapped mixin is added, declare and package its refmap
+    // in createschematicchecker.mixins.json as well.
     add sourceSets.main, "${mod_id}.refmap.json"
     config "${mod_id}.mixins.json"
 }
