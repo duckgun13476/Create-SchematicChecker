@@ -98,17 +98,37 @@ final class FluidTankSanitizer {
 
         Set<String> safe = new HashSet<String>();
         Set<String> isolated = new HashSet<String>();
+        boolean incompleteGroup = false;
         if (!unboundedShape) {
             for (List<String> group : groups) {
                 boolean valid = true;
+                boolean uniquelyClaimed = true;
                 for (String key : group) {
+                    if (!Integer.valueOf(1).equals(claims.get(key))
+                            || occupied.getOrDefault(key, 0) > 1) {
+                        uniquelyClaimed = false;
+                    }
                     if (!Integer.valueOf(1).equals(occupied.get(key))
                             || !Integer.valueOf(1).equals(claims.get(key))) {
                         valid = false;
-                        break;
                     }
                 }
-                if (valid) safe.addAll(group);
+                if (valid) {
+                    safe.addAll(group);
+                } else {
+                    incompleteGroup = true;
+                    // A clipped group with unique claims can only retain its
+                    // present members as independent tanks with fresh NBT.
+                    // Ambiguous claims or duplicate positions stay rejected.
+                    if (uniquelyClaimed) {
+                        for (String key : group) {
+                            if (Integer.valueOf(1).equals(occupied.get(key))) {
+                                safe.add(key);
+                                isolated.add(key);
+                            }
+                        }
+                    }
+                }
             }
             // A clipped member with no controller claim can be rebuilt as an
             // empty standalone tank. Never preserve its uploaded live NBT.
@@ -121,7 +141,7 @@ final class FluidTankSanitizer {
                 }
             }
         }
-        return new Result(tanks.size(), declared, safe, isolated, unboundedShape);
+        return new Result(tanks.size(), declared, safe, isolated, unboundedShape, incompleteGroup);
     }
 
     private static int[] position(CompoundTag block) {
@@ -192,19 +212,21 @@ final class FluidTankSanitizer {
         final int tankCount;
         final long declaredCount;
         final boolean unboundedShape;
+        final boolean incompleteGroup;
         private final Set<String> safePositions;
         private final Set<String> isolatedPositions;
 
-        Result(int tankCount, long declaredCount, Set<String> safePositions, Set<String> isolatedPositions, boolean unboundedShape) {
+        Result(int tankCount, long declaredCount, Set<String> safePositions, Set<String> isolatedPositions, boolean unboundedShape, boolean incompleteGroup) {
             this.tankCount = tankCount;
             this.declaredCount = declaredCount;
             this.safePositions = safePositions;
             this.isolatedPositions = isolatedPositions;
             this.unboundedShape = unboundedShape;
+            this.incompleteGroup = incompleteGroup;
         }
 
         boolean hasMismatch() {
-            return unboundedShape || safePositions.size() != tankCount;
+            return unboundedShape || incompleteGroup || safePositions.size() != tankCount;
         }
 
         int sanitize(ListTag blocks, ListTag palette) {
