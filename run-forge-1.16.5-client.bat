@@ -1,7 +1,4 @@
 @echo off
 setlocal
-pushd "%~dp0gradle-runners\fg5-csc-1.16.5"
-call gradlew.bat :forge-1.16.5-0.3.2g:runClient %*
-set EXIT_CODE=%ERRORLEVEL%
-popd
-exit /b %EXIT_CODE%
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0gradle\run-legacy-forge-client.ps1" 1.16.5 %*
+exit /b %ERRORLEVEL%

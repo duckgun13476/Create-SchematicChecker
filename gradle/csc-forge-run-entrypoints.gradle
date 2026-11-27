@@ -1,0 +1,27 @@
+// ForgeGradle registers run tasks at projectsEvaluated, after selection when
+// Gradle uses configuration on demand. Register the same tasks earlier.
+afterEvaluate {
+    if (!tasks.names.contains('prepareRuns')) return
+    def forgeLoader = plugins.getPlugin('net.minecraftforge.gradle').class.classLoader
+    def generator = forgeLoader.loadClass('net.minecraftforge.gradle.common.util.runs.RunConfigGenerator')
+    def versionMetadata = tasks.named('extractNatives').get().meta.orNull?.asFile
+    List<String> clientJvmArgs = []
+    if (versionMetadata?.isFile()) {
+        def utils = forgeLoader.loadClass('net.minecraftforge.gradle.common.util.Utils')
+        def versionType = forgeLoader.loadClass('net.minecraftforge.gradle.common.util.VersionJson')
+        clientJvmArgs = utils.loadJson(versionMetadata, versionType).platformJvmArgs
+    }
+    def prepareRuns = tasks.named('prepareRuns')
+    def entrypoints = [client: 'runClient', server: 'runServer', data: 'runData']
+    entrypoints.findAll { runName, taskName -> minecraft.runs.names.contains(runName) }.each { runName, taskName ->
+        def run = minecraft.runs.getByName(runName)
+        run.taskName = taskName
+        try {
+            generator.createRunTask(run, project, prepareRuns, clientJvmArgs).configure {
+                if (runName in ['client', 'server']) standardInput = System.in
+            }
+        } finally {
+            run.taskName = "forge${taskName.capitalize()}"
+        }
+    }
+}

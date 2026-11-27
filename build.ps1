@@ -103,6 +103,13 @@ try {
         if (-not $absolutePackageHome) { throw 'CSC_PACKAGE_GRADLE_USER_HOME must be an absolute path.' }
         $env:GRADLE_USER_HOME = [IO.Path]::GetFullPath($packageHome)
     }
+    if (-not ($allArguments -match '^(?:-P)?org\.gradle\.java\.installations\.paths=')) {
+        . (Join-Path $root 'gradle/csc-gradle-toolchains.ps1')
+        $toolchainPaths = @(Get-CscGradleToolchainPaths -GradleHome $env:GRADLE_USER_HOME)
+        if ($toolchainPaths.Count -gt 0) {
+            $allArguments += "-Porg.gradle.java.installations.paths=$($toolchainPaths -join ',')"
+        }
+    }
     $routes = if ($configExists) { @('Nexus','official online fallback eligible') } else { @('official online; no local config') }
     if ($offline) { $routes = @('explicit offline; no fallback') }
     Write-Host ("Build route: " + ($routes -join ', ') + "; task=$DefaultTask")
