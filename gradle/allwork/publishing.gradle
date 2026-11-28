@@ -5,14 +5,86 @@ import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URLEncoder
 
+// Keep only distributable artifacts in a versioned repository output folder.
+// Legacy wrapper builds still create their intermediate jar in their runner's
+// build directory and copy its completed result after reobfuscation.
+def cscOriginalArtifactPath = project.findProperty('csc_publish_artifact_relative_path')?.toString()?.trim()
+def cscFinalTaskName = project.findProperty('csc_publish_artifact_task_name')?.toString()?.trim() ?: 'jar'
+def cscFinalTask = tasks.findByName(cscFinalTaskName)
+def cscOutputDirectory = new File(rootProject.projectDir, "output/${mod_version_base}")
+def cscNativeArtifact = cscOriginalArtifactPath ? project.file(cscOriginalArtifactPath) : null
+def cscFinalName = cscNativeArtifact?.name
+if (cscFinalName == 'output.jar') {
+    cscFinalName = "${package_name}-${mod_version}-${project.findProperty('csc_publish_loader_id')}-${minecraft_version}.jar"
+}
+if (cscFinalTask instanceof Exec) {
+    if (cscNativeArtifact == null || cscFinalName == null) throw new GradleException("Missing runner artifact path for ${project.path}")
+    def cscOutputFile = new File(cscOutputDirectory, cscFinalName)
+    cscFinalTask.outputs.file(cscOutputFile)
+    cscFinalTask.doLast {
+        if (!cscNativeArtifact.isFile()) throw new GradleException("Missing runner output: ${cscNativeArtifact}")
+        project.copy { from cscNativeArtifact; into cscOutputDirectory; rename { cscFinalName } }
+    }
+} else {
+    // ForgeGradle can register reobfJar only after evaluation; that variant
+    // reobfuscates the ordinary jar in place.
+    def cscArchiveTask = cscFinalTask != null && cscFinalTask.hasProperty('destinationDirectory') ? cscFinalTask : tasks.named('jar').get()
+    if (!cscArchiveTask.hasProperty('destinationDirectory')) throw new GradleException("No final archive destination for ${project.path}")
+    cscArchiveTask.destinationDirectory.set(cscOutputDirectory)
+    if (cscFinalName == null) cscFinalName = cscArchiveTask.archiveFileName.get()
+}
+ext.csc_publish_artifact_relative_path = new File(cscOutputDirectory, cscFinalName).absolutePath
+
 ext.readPublishingProperties = {
     def propertiesFile = rootProject.file('api.properties')
-    if (!propertiesFile.exists()) {
-        return null
+    def properties = new Properties()
+    if (propertiesFile.exists()) {
+        propertiesFile.withInputStream { properties.load(it) }
     }
 
-    def properties = new Properties()
-    properties.load(new FileInputStream(propertiesFile))
+    // Publishing obtains credentials from NAS Vault over the existing SSH
+    // identity. Ordinary builds never access Vault or require network access.
+    def publishingTasks = ['publishallversions', 'allworkpublishallversions',
+            'publishall', 'allworkpublishall', 'publishcurseforge',
+            'publishmods', 'publishmodrinth', 'publishinfo',
+            'allworkpublishinfo', 'publishinfoallversions',
+            'allworkpublishinfoallversions', 'checkpublishremotestatus'] as Set
+    boolean needsVault = gradle.startParameter.taskNames.any {
+        publishingTasks.contains(it.tokenize(':').last().toLowerCase(Locale.ROOT))
+    }
+    if (needsVault) {
+        if (gradle.startParameter.isConfigurationCacheRequested()) {
+            throw new GradleException('CSC publishing requires --no-configuration-cache to avoid persisting credentials')
+        }
+        def extras = rootProject.extensions.extraProperties
+        if (!extras.has('cscVaultPublishingCredentials')) {
+            File reader = rootProject.file('tools/csc-vault-read.py')
+            Process process = new ProcessBuilder('ssh', '-T', '-o', 'BatchMode=yes',
+                    '-o', 'ConnectTimeout=8', 'synology-nas', 'python3', '-')
+                    .redirectError(ProcessBuilder.Redirect.DISCARD).start()
+            try {
+                process.outputStream.withCloseable { it.write(reader.bytes) }
+                if (!process.waitFor(20, java.util.concurrent.TimeUnit.SECONDS)) {
+                    process.destroyForcibly()
+                    throw new GradleException('CSC Vault credential retrieval timed out')
+                }
+                if (process.exitValue() != 0) throw new GradleException('CSC Vault credential retrieval failed')
+                def data = new JsonSlurper().parseText(process.inputStream.getText('UTF-8'))
+                if (!(data instanceof Map) || !(data.cf instanceof String) || !data.cf.trim() ||
+                        !(data.mr instanceof String) || !data.mr.trim()) {
+                    throw new GradleException('CSC Vault credentials are missing or invalid')
+                }
+                extras.set('cscVaultPublishingCredentials', [cf: data.cf, mr: data.mr])
+            } catch (GradleException e) {
+                throw e
+            } catch (Exception ignored) {
+                throw new GradleException('CSC Vault credential retrieval failed')
+            }
+        }
+        def credentials = extras.get('cscVaultPublishingCredentials')
+        properties.setProperty('CF_TOKEN', credentials.cf)
+        properties.setProperty('MODRINTH_TOKEN', credentials.mr)
+    }
     return properties
 }
 
@@ -111,6 +183,25 @@ ext.readPublishArtifactFile = {
         throw new GradleException("Publishing task '${artifactTask.name}' does not expose archiveFile in project '${project.path}'")
     }
     return artifactTask.archiveFile.get().asFile
+}
+
+tasks.register('verifyPublishArtifact') {
+    group = 'verification'
+    description = 'Checks the final distributable and the publishing output path.'
+    dependsOn readPublishArtifactTaskName()
+    doLast {
+        File published = readPublishArtifactFile().canonicalFile
+        if (!published.isFile() || published.length() == 0 || published.parentFile != cscOutputDirectory.canonicalFile) {
+            throw new GradleException("Final publishing artifact is missing or outside the output directory: ${published}")
+        }
+        if (!(cscFinalTask instanceof Exec)) {
+            def producedTask = cscFinalTask != null && cscFinalTask.hasProperty('archiveFile') ? cscFinalTask : tasks.named('jar').get()
+            if (producedTask.archiveFile.get().asFile.canonicalFile != published) {
+                throw new GradleException("Final artifact and publishing path differ for ${project.path}")
+            }
+        }
+        println "Verified final output layout: ${published.absolutePath}"
+    }
 }
 
 // Remote idempotency checks.  Publishing tasks declare no Gradle outputs, so
@@ -356,11 +447,11 @@ tasks.register('allworkPublishAll') {
 tasks.register('allworkJarJar') {
     group = 'Allwork'
     description = 'Allwork alias for the configured final publish artifact task.'
-    dependsOn readPublishArtifactTaskName()
+    dependsOn 'verifyPublishArtifact'
 }
 
 tasks.register('publishCurseForge') {
-    dependsOn readPublishArtifactTaskName()
+    dependsOn 'verifyPublishArtifact'
     group = 'Publishing'
     description = 'Uploads through CurseForge legacy multipart API without curseforgegradle version discovery.'
     onlyIf {
@@ -406,7 +497,7 @@ publishMods {
 }
 
 tasks.matching { it.name in ['publishMods', 'publishModrinth'] }.configureEach {
-    dependsOn readPublishArtifactTaskName()
+    dependsOn 'verifyPublishArtifact'
     onlyIf {
         boolean exists = cscPublishRemoteStatus.containsKey('modrinthExists') ? cscPublishRemoteStatus.modrinthExists : cscCheckModrinthPublished()
         if (exists) println "Skipping Modrinth upload for ${project.path}: matching remote target already exists. Use -Pcsc_publish_force=true to override."

@@ -11,6 +11,7 @@
 .tmp
 
 build/
+/output/
 
 # project run
 /tools/analyze-mc-imports.ps1
