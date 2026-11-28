@@ -11,6 +11,19 @@ def embeddedTorqueOutputDir = layout.buildDirectory.dir('generated/cscTorqueCont
 def legacyEmbedRoot = new File(project.projectDir, '../../../legacy-forge-embed')
 sourceSets.main.java.srcDir new File(legacyEmbedRoot, 'src/main/java')
 sourceSets.main.resources.srcDir new File(legacyEmbedRoot, 'src/main/resources')
+if (org.gradle.util.GradleVersion.current() >= org.gradle.util.GradleVersion.version('6.4')) {
+    sourceSets.test.java.srcDir new File(legacyEmbedRoot, 'src/test/java')
+    tasks.register('verifyEmbeddedTorqueLocator', JavaExec) {
+        group = 'verification'
+        dependsOn tasks.named('testClasses')
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'com.Pink_Cats.createschematicchecker.bootstrap.EmbeddedTorqueLocatorTest'
+        javaLauncher = javaToolchains.launcherFor(java.toolchain)
+        if (java.toolchain.languageVersion.get().asInt() >= 16) {
+            jvmArgs '--add-opens=java.base/java.util.jar=ALL-UNNAMED'
+        }
+    }
+}
 
 embeddedTorqueConfiguration.canBeConsumed = false
 embeddedTorqueConfiguration.canBeResolved = true

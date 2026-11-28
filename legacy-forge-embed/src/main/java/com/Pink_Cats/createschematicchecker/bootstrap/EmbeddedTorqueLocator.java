@@ -1,5 +1,7 @@
 package com.Pink_Cats.createschematicchecker.bootstrap;
 
+import com.electronwill.nightconfig.core.UnmodifiableConfig;
+import com.electronwill.nightconfig.toml.TomlParser;
 import net.minecraftforge.fml.loading.moddiscovery.AbstractJarFileLocator;
 import net.minecraftforge.fml.loading.moddiscovery.ModFile;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -13,9 +15,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.DirectoryStream;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -46,6 +50,9 @@ public final class EmbeddedTorqueLocator extends AbstractJarFileLocator {
             if (!scannedNormally) {
                 mods.add(open(self));
             }
+            if (hasExternalTorque(FMLPaths.MODSDIR.get(), self)) {
+                return mods;
+            }
             try (ZipFile archive = new ZipFile(self.toFile())) {
                 ZipEntry embedded = null;
                 Enumeration<? extends ZipEntry> entries = archive.entries();
@@ -68,11 +75,41 @@ public final class EmbeddedTorqueLocator extends AbstractJarFileLocator {
                 try (InputStream input = archive.getInputStream(embedded)) {
                     Files.copy(input, extracted, StandardCopyOption.REPLACE_EXISTING);
                 }
+                if (!declaresTorque(extracted)) {
+                    throw new IllegalStateException("Embedded library does not declare TorqueAPI");
+                }
                 mods.add(open(extracted));
             }
             return mods;
         } catch (Exception exception) {
             throw new IllegalStateException("Unable to load CSC's embedded TorqueAPI", exception);
+        }
+    }
+
+    static boolean hasExternalTorque(Path mods, Path self) throws Exception {
+        if (!Files.isDirectory(mods)) return false;
+        try (DirectoryStream<Path> entries = Files.newDirectoryStream(mods)) {
+            for (Path jar : entries) {
+                if (Files.isRegularFile(jar)
+                        && jar.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jar")
+                        && !Files.isSameFile(jar, self) && declaresTorque(jar)) return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean declaresTorque(Path path) throws Exception {
+        try (ZipFile jar = new ZipFile(path.toFile())) {
+            ZipEntry entry = jar.getEntry("META-INF/mods.toml");
+            if (entry == null) return false;
+            try (InputStream input = jar.getInputStream(entry)) {
+                List<? extends UnmodifiableConfig> mods = new TomlParser().parse(input).get("mods");
+                if (mods == null) return false;
+                for (UnmodifiableConfig mod : mods) {
+                    if ("torqueapi".equals(mod.get("modId"))) return true;
+                }
+                return false;
+            }
         }
     }
 
