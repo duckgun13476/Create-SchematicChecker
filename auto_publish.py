@@ -3,7 +3,7 @@ import json
 import os
 
 # 配置信息（请替换为你的实际数据）
-API_TOKEN = "ae2fc5d5-54cd-4365-8b13-b3de8d963fc5"
+API_TOKEN = os.environ.get("CURSEFORGE_API_KEY", "").strip()
 PROJECT_ID = "你的项目ID"  # CurseForge项目ID（从项目 overview 页面URL获取）
 UPLOAD_FILE_PATH = "path/to/your/mod.jar"  # 本地文件路径（绝对路径或相对路径）
 GAME_VERSIONS = [157, 158]  # 从版本列表中获取的游戏版本ID（可通过下方函数获取）
@@ -135,6 +135,8 @@ def upload_mod_to_curseforge():
 
 
 if __name__ == "__main__":
+    if not API_TOKEN:
+        raise SystemExit("Set CURSEFORGE_API_KEY before running the publisher.")
     # 步骤1：获取支持的游戏版本（可选，用于确认GAME_VERSIONS是否正确）
     print("=== 获取支持的游戏版本 ===")
     versions = get_supported_game_versions()
