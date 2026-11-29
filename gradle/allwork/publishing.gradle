@@ -42,8 +42,8 @@ ext.readPublishingProperties = {
         propertiesFile.withInputStream { properties.load(it) }
     }
 
-    // Publishing obtains credentials from NAS Vault over the existing SSH
-    // identity. Ordinary builds never access Vault or require network access.
+    // Publishing obtains credentials directly from NAS Vault over pinned TLS.
+    // Ordinary builds never access Vault or require network access.
     def publishingTasks = ['publishallversions', 'allworkpublishallversions',
             'publishall', 'allworkpublishall', 'publishcurseforge',
             'publishmods', 'publishmodrinth', 'publishinfo',
@@ -58,12 +58,12 @@ ext.readPublishingProperties = {
         }
         def extras = rootProject.extensions.extraProperties
         if (!extras.has('cscVaultPublishingCredentials')) {
-            File reader = rootProject.file('tools/csc-vault-read.py')
-            Process process = new ProcessBuilder('ssh', '-T', '-o', 'BatchMode=yes',
-                    '-o', 'ConnectTimeout=8', 'synology-nas', 'python3', '-')
+            File reader = rootProject.file('tools/csc-vault-direct.py')
+            def python = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows') ? ['py', '-3', '-B'] : ['python3', '-B']
+            Process process = new ProcessBuilder(python + [reader.absolutePath])
                     .redirectError(ProcessBuilder.Redirect.DISCARD).start()
             try {
-                process.outputStream.withCloseable { it.write(reader.bytes) }
+                process.outputStream.close()
                 if (!process.waitFor(20, java.util.concurrent.TimeUnit.SECONDS)) {
                     process.destroyForcibly()
                     throw new GradleException('CSC Vault credential retrieval timed out')
