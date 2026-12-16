@@ -9,7 +9,7 @@
     "OpenEndedPipeMixin",
     "RadialWrenchMenuSubmitPacketMixin",
     "ChainConveyorRidingPacketMixin",
-    "CopycatGearRequirementMixin",
+    "CopycatRequirementMixin",
     "FilterScreenPacketMixin"
   ],
   "client": [],

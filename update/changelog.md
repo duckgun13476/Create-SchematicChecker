@@ -1,3 +1,9 @@
+## 3.30.64-release
+1. Fix a Create 6 issue where the Schematicannon could print Copycats+ blocks without consuming their covering materials. This applies to both the Schematic Table and “Create and Upload Immediately”.
+2. Count shared coverings only once per block and preserve material costs already included by Create.
+3. Register the legacy Forge TorqueAPI locator only in packaged JARs.
+
+
 ## 3.30.63-release
 1. Add resumable, hash-deduplicated schematic batch scanning and review.
 2. Prevent unchecked or unsuccessfully cleaned schematics from being written back.

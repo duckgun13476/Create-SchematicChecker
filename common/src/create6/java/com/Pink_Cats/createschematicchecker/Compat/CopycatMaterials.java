@@ -16,8 +16,8 @@ import java.util.Set;
 
 import static com.simibubi.create.content.schematics.requirement.ItemRequirement.ItemUseType.CONSUME;
 
-public final class CopycatGearMaterials {
-    private CopycatGearMaterials() {}
+public final class CopycatMaterials {
+    private CopycatMaterials() {}
 
     public static ItemRequirement include(ItemRequirement original, CompoundTag data) {
         if (original.isInvalid() || original.isEmpty())
@@ -27,17 +27,15 @@ public final class CopycatGearMaterials {
         // not from the saved inventory count. Create remains the sole consumer.
         CompoundTag parts = data.getCompound("material_data");
         Set<Item> missing = new LinkedHashSet<>();
-        for (String part : List.of("cogwheel", "shaft")) {
-            String name = parts.getCompound(part).getCompound("material").getString("Name");
-            if ("create:copycat_base".equals(name))
-                continue;
-            ResourceLocation id = ResourceLocation.tryParse(name);
-            if (id == null || !BuiltInRegistries.BLOCK.containsKey(id))
+        if (data.contains("material_data")) {
+            if (parts.isEmpty())
                 return ItemRequirement.INVALID;
-            Item item = BuiltInRegistries.BLOCK.get(id).asItem();
-            if (item == Items.AIR)
-                return ItemRequirement.INVALID;
-            missing.add(item);
+            for (String part : parts.getAllKeys()) {
+                if (!collect(parts.getCompound(part).getCompound("material"), missing))
+                    return ItemRequirement.INVALID;
+            }
+        } else if (!collect(data.getCompound("Material"), missing)) {
+            return ItemRequirement.INVALID;
         }
         for (StackRequirement cost : original.getRequiredItems()) {
             if (cost.usage == CONSUME && !cost.stack.isEmpty())
@@ -50,5 +48,19 @@ public final class CopycatGearMaterials {
         for (Item item : missing)
             costs.add(new StackRequirement(new ItemStack(item), CONSUME));
         return new ItemRequirement(costs);
+    }
+
+    private static boolean collect(CompoundTag material, Set<Item> materials) {
+        String name = material.getString("Name");
+        if ("create:copycat_base".equals(name))
+            return true;
+        ResourceLocation id = ResourceLocation.tryParse(name);
+        if (id == null || !BuiltInRegistries.BLOCK.containsKey(id))
+            return false;
+        Item item = BuiltInRegistries.BLOCK.get(id).asItem();
+        if (item == Items.AIR)
+            return false;
+        materials.add(item);
+        return true;
     }
 }

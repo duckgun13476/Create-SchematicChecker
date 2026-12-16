@@ -5,7 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "refmap": "${mixin_refmap}",
   "mixins": [
-    "CopycatGearRequirementMixin",
+    "CopycatRequirementMixin",
     "handleFinishedUploadMixin",
     "OpenEndedPipeMixin",
     "RadialWrenchMenuSubmitPacketMixin",
