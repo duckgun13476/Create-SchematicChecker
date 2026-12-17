@@ -455,6 +455,10 @@ public class SimpleJsonParser {
         ID_modify_rule_local = IdLogicArray;
 
 
+        ID_modify_rule_manual = new String[0][];
+        Operate_modify_rule_manual = new String[0][];
+        ID_modify_rule_online = new String[0][];
+        Operate_modify_rule_online = new String[0][];
         if (enable_auto_config_update){
             try {
                 String[][] idArray = new String[0][];
