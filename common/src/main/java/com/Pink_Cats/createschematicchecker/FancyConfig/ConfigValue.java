@@ -8,9 +8,11 @@ import static com.Pink_Cats.createschematicchecker.core.attach.Math.trimALL;
 
 public class ConfigValue {
 
+    static final java.util.Set<String> registeredKeys = new java.util.LinkedHashSet<>();
     static SimpleTomlEditor tomlEditor = new SimpleTomlEditor(ConfigPath);
 
     public ConfigString define(String key, String defaultValue) {
+        registeredKeys.add(key);
         Object configOperateResult = tomlEditor.ConfigValue_IO(key, defaultValue);
         if (configOperateResult != null) {
             return new ConfigString(key, (String) configOperateResult);
@@ -57,6 +59,7 @@ public class ConfigValue {
     }
 
     public ConfigBoolean define(String key, boolean defaultValue) {
+        registeredKeys.add(key);
         Object configOperateResult = tomlEditor.ConfigValue_IO(key, defaultValue);
         if (configOperateResult instanceof Boolean) {
             return new ConfigBoolean(key, (Boolean) configOperateResult);
@@ -112,6 +115,7 @@ public class ConfigValue {
     }
 
     public ConfigInt define(String key, int defaultValue) {
+        registeredKeys.add(key);
         Object configOperateResult = tomlEditor.ConfigValue_IO(key, defaultValue);
         if (configOperateResult instanceof Integer) {
             return new ConfigInt(key, (Integer) configOperateResult);
@@ -176,6 +180,7 @@ public class ConfigValue {
     }
 
     public ConfigStringArray define(String key, String[] defaultValue) {
+        registeredKeys.add(key);
         Object configOperateResult = tomlEditor.ConfigValue_IO(key, defaultValue);
         if (configOperateResult instanceof String[]) {
             return new ConfigStringArray(key, (String[]) configOperateResult);

@@ -30,11 +30,11 @@ public class ConfigRegister {
     public static final String CommitBreak = "#----------------------------------------------------------------------";
     static final String ConfigPath = "config/CSC/config.toml";
     private static final String ConfigVersionKey = "ConfigVersion";
+    private static Path upgradedConfigArchive;
     private static final List<String> MIGRATABLE_CONFIG_KEYS = Arrays.asList(
             "Language",
             "UUID",
             "core.Enable",
-            "core.DelayTime",
             "core.ShowWhitelistModeNotice",
             "core.KillEntity",
             "debug.DebugTotalBlock",
@@ -101,13 +101,6 @@ public class ConfigRegister {
             .define("core.Enable", true)
             .comment(CommitBreak)
             .comment("config.EnableOrNot");
-
-    public static ConfigValue.ConfigInt RANDOM = ConfigBuild
-            .define("core.DelayTime", 10)
-            .comment(CommitBreak)
-            .comment("config.DelayTime");
-
-
 
     public static ConfigValue.ConfigBoolean WHITE_LIST_MOD_ENABLE = ConfigBuild
             .define("core.WhiteListModEnable", true)
@@ -350,6 +343,9 @@ public class ConfigRegister {
 
     static {
         syncConfigComments();
+        if (upgradedConfigArchive != null) {
+            RetiredConfigEntries.appendFromArchive(upgradedConfigArchive, Path.of(ConfigPath), ConfigValue.registeredKeys);
+        }
     }
 
 
@@ -619,6 +615,7 @@ public class ConfigRegister {
             String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy_MM_dd_HH_mm_ss"));
             Path archiveFile = configFile.resolveSibling("config_old_" + timestamp + ".toml");
             Files.move(configFile, archiveFile, StandardCopyOption.REPLACE_EXISTING);
+            upgradedConfigArchive = archiveFile;
             Files.deleteIfExists(configFile);
             Files.createFile(configFile);
             writeMigratedConfigValues(configFile, oldConfig);
@@ -678,7 +675,6 @@ public class ConfigRegister {
                 "config.explain10",
                 "config.lang");
         syncComments("core.Enable", CommitBreak, "config.EnableOrNot");
-        syncComments("core.DelayTime", CommitBreak, "config.DelayTime");
         syncComments("core.WhiteListModEnable", CommitBreak, "config.WhiteListModEnable");
         syncComments("core.ShowWhitelistModeNotice", CommitBreak, "config.ShowWhitelistModeNotice");
         syncComments("core.WhiteListModList", CommitBreak, "config.WhiteListMod");
