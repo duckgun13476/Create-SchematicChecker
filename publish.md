@@ -75,6 +75,8 @@ Main config file:
 config/CSC/config.toml
 ```
 
+On versions using the shared configuration editor, upgrades preserve supported settings and add missing defaults. Unsupported entries are commented out at the end of the file; the previous file is backed up as `config_old_*.toml`. Forge 1.14.4 uses a separate legacy migration that preserves selected scalar settings.
+
 Important options:
 
 | Option | Purpose |

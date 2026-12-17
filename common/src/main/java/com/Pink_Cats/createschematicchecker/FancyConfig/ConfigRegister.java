@@ -491,18 +491,18 @@ public class ConfigRegister {
     public static void setWhiteListModeNotice(boolean enabled) {
         com.Pink_Cats.createschematicchecker.audit.ScanEpoch.beginMutation();
         try {
+        tomlEditor.setScalarValue(WHITE_LIST_MOD_NOTICE.getKey(), enabled);
         white_list_mod_notice = enabled;
         WHITE_LIST_MOD_NOTICE.setValue(enabled);
-        tomlEditor.setScalarValue(WHITE_LIST_MOD_NOTICE.getKey(), enabled);
         } finally { com.Pink_Cats.createschematicchecker.audit.ScanEpoch.endMutation(); }
     }
 
     public static void setWhiteListModEnable(boolean enabled) {
         com.Pink_Cats.createschematicchecker.audit.ScanEpoch.beginMutation();
         try {
+        tomlEditor.setScalarValue(WHITE_LIST_MOD_ENABLE.getKey(), enabled);
         white_list_mod_enable = enabled;
         WHITE_LIST_MOD_ENABLE.setValue(enabled);
-        tomlEditor.setScalarValue(WHITE_LIST_MOD_ENABLE.getKey(), enabled);
         } finally { com.Pink_Cats.createschematicchecker.audit.ScanEpoch.endMutation(); }
     }
 

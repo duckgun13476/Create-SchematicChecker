@@ -3,6 +3,7 @@
 2. Count shared coverings only once per block and preserve material costs already included by Create.
 3. Register the legacy Forge TorqueAPI locator only in packaged JARs.
 4. Apply the upload check switch independently of Copycats material costs.
+5. The shared configuration editor preserves supported settings on upgrade, adds missing defaults, and comments out unsupported entries. The previous configuration is backed up before rewriting. Forge 1.14.4 retains its separate legacy migration.
 
 
 ## 3.30.63-release
