@@ -1,6 +1,7 @@
 package com.Pink_Cats.createschematicchecker;
 
 import com.Pink_Cats.createschematicchecker.FancyConfig.ConfigRegister;
+import com.Pink_Cats.createschematicchecker.FancyConfig.WhitelistModeNotice;
 import com.Pink_Cats.createschematicchecker.lang.Message;
 import com.Pink_Cats.createschematicchecker.event.SchematicScanTasks;
 import com.Pink_Cats.createschematicchecker.network.OnlineTasks;
@@ -56,6 +57,7 @@ public class CscLifecycle {
         Message.FM(" | |____ ____) | |____ " + "   " + translateDirect("console.feedback"));
         Message.FM("  \\_____|_____/ \\_____|");
         Message.FM("                       ");
+        WhitelistModeNotice.markForCurrentStartup(white_list_mod_notice, white_list_mod_enable);
     }
 
     public void serverStopping() {
@@ -64,6 +66,7 @@ public class CscLifecycle {
         OnlineTasks.stopServer();
         CSC_Variables_Save();
         com.Pink_Cats.createschematicchecker.FancyConfig.ConfigArchiveNotice.clear();
+        WhitelistModeNotice.clear();
         Message.FM(translateDirect("console.csc.StopServer"));
         CSC_MES.close();
         CSC_WARN.close();
