@@ -60,7 +60,7 @@ public class BlueprintUploadProcessor {
                     + ", eventPath=" + id
                     + ", schematicName=" + schematicName);
 
-            if (!CheckSchematic) {
+            if (!enable_csc || !CheckSchematic) {
                 passWithoutChecking(id, uploadedBlueprint);
                 return;
             }

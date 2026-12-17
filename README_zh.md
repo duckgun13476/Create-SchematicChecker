@@ -82,7 +82,7 @@ config/CSC/config.toml
 
 | 配置项 | 作用 |
 | --- | --- |
-| `core.Enable` | 启用或关闭 CSC 检查。 |
+| `core.Enable` | 控制上传蓝图检查，不关闭 Copycats 打印材料结算。 |
 | `core.BanBlock` | 阻止或清理高风险方块与物品。 |
 | `core.BanTag` | 移除或阻止危险 NBT 标签。 |
 | `core.KillEntity` | 清理蓝图内实体，防止实体相关复制漏洞。 |

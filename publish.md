@@ -79,7 +79,7 @@ Important options:
 
 | Option | Purpose |
 | --- | --- |
-| `core.Enable` | Enables or disables CSC checks. |
+| `core.Enable` | Controls upload checks independently of Copycats material costs. |
 | `core.BanBlock` | Blocks or sanitizes high-risk blocks and items. |
 | `core.BanTag` | Removes or blocks dangerous NBT tags. |
 | `core.KillEntity` | Removes entities from schematics to prevent entity-based exploits. |

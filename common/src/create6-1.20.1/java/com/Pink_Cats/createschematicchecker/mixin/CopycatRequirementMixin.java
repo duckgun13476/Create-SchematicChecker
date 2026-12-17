@@ -1,7 +1,6 @@
 package com.Pink_Cats.createschematicchecker.mixin;
 
 import com.Pink_Cats.createschematicchecker.Compat.CopycatMaterials;
-import com.Pink_Cats.createschematicchecker.FancyConfig.ConfigRegister;
 import com.simibubi.create.content.schematics.SchematicPrinter;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import net.createmod.catnip.levelWrappers.SchematicLevel;
@@ -22,7 +21,7 @@ public abstract class CopycatRequirementMixin {
 
     @Inject(method = "getCurrentRequirement", at = @At("RETURN"), cancellable = true, remap = false)
     private void csc$includeMaterials(CallbackInfoReturnable<ItemRequirement> result) {
-        if (!ConfigRegister.enable_csc || getPrintStage() == SchematicPrinter.PrintStage.ENTITIES)
+        if (getPrintStage() == SchematicPrinter.PrintStage.ENTITIES)
             return;
 
         // Read the same entity as handleCurrentTarget, not the fresh one used for the base cost.
