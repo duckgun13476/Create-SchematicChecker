@@ -700,7 +700,7 @@ public class NbtFunc {
 
 
                     if (horizontalRun <= 0 || verticalRise > horizontalRun
-                            || angleA > max_conveyor_degree + 1) {
+                            || angleA > (long) max_conveyor_degree + 1L) {
 
 
 

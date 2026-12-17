@@ -323,7 +323,7 @@ public class ConfigRegister {
     public static boolean enable_backup = ENABLE_SCHEMATIC_BACKUP.getDefaultValue();
     public static boolean enable_auto_config_update = ENABLE_AUTO_UPDATE.getDefaultValue();
     public static boolean enable_manual_config = ENABLE_MANUAL_CONFIG.getDefaultValue();
-    public static int maxBeltCheatLimit =  MAX_BELT_CHEAT_LIMIT.getDefaultValue();
+    public static int maxBeltCheatLimit = Math.max(0, MAX_BELT_CHEAT_LIMIT.getDefaultValue());
     public static int maxConveyorCheatLimit =   MAX_CONVEYOR_CHEAT_LIMIT.getDefaultValue();
     public static int maxConveyorCheatDistanceLimit = MAX_CONVEYOR_CHEAT_DISTANCE_LIMIT.getDefaultValue();
     // Injected from Create when the loader/version exposes this server setting.
@@ -335,7 +335,7 @@ public class ConfigRegister {
     public static boolean report_schematic = REPORT_SCHEMATIC.getDefaultValue();
     public static String report_endpoint = REPORT_ENDPOINT.getDefaultValue();
     public static String report_token = REPORT_TOKEN.getDefaultValue();
-    public static int max_conveyor_degree = MAX_CONVEYOR_DEGREE.getDefaultValue();
+    public static int max_conveyor_degree = Math.max(0, MAX_CONVEYOR_DEGREE.getDefaultValue());
 
     public static boolean CheckRunCommand = false;
 
@@ -407,7 +407,7 @@ public class ConfigRegister {
         DebugCheatFind = DEBUG_CHEAT_FIND.getDefaultValue();
         maxConveyorCheatDistanceLimit = MAX_CONVEYOR_CHEAT_DISTANCE_LIMIT.getDefaultValue();
         maxConveyorCheatLimit = MAX_CONVEYOR_CHEAT_LIMIT.getDefaultValue();
-        maxBeltCheatLimit = MAX_BELT_CHEAT_LIMIT.getDefaultValue();
+        maxBeltCheatLimit = Math.max(0, MAX_BELT_CHEAT_LIMIT.getDefaultValue());
         language = LANGUAGE.getDefaultValue();
         DefineLanguage = language;
         user_uuid = UUID.getDefaultValue();
@@ -432,7 +432,7 @@ public class ConfigRegister {
         report_endpoint = REPORT_ENDPOINT.getDefaultValue();
         report_token = REPORT_TOKEN.getDefaultValue();
 
-        max_conveyor_degree = MAX_CONVEYOR_DEGREE.getDefaultValue();
+        max_conveyor_degree = Math.max(0, MAX_CONVEYOR_DEGREE.getDefaultValue());
 
         UpdateRuleThread(log);
         return log;
