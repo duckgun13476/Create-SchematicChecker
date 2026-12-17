@@ -4,6 +4,10 @@
 3. Register the legacy Forge TorqueAPI locator only in packaged JARs.
 4. Apply the upload check switch independently of Copycats material costs.
 5. The shared configuration editor preserves supported settings on upgrade, adds missing defaults, and comments out unsupported entries. The previous configuration is backed up before rewriting. Forge 1.14.4 retains its separate legacy migration.
+6. Preserve the mod ID whitelist mode during configuration upgrades and synchronize whitelist notices when configuration is reloaded.
+7. Clear displayed custom rules when manual configuration is disabled and reloaded.
+8. Register Create 6-specific options only on compatible builds.
+9. Forge 1.14.4 is no longer maintained or included in the default release builds.
 
 
 ## 3.30.63-release

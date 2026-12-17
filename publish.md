@@ -47,7 +47,6 @@ Choose the build that matches both your Minecraft version and Create version.
 | Fabric | 1.18.2 | 0.5.1i |
 | Fabric | 1.19.2 | 0.5.1i |
 | Fabric | 1.20.1 | 6.0.x |
-| Fabric | 1.21.1 | 6.0.x |
 | NeoForge | 1.21.1 | 6.0.x |
 
 Forge 1.14.4 / Create 0.2.3 is no longer maintained.
