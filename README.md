@@ -42,7 +42,6 @@ Choose the build that matches both your Minecraft version and Create version.
 
 | Loader | Minecraft | Create target |
 | --- | --- | --- |
-| Forge | 1.14.4 | 0.2.3 |
 | Forge | 1.15.2 | 0.3.1 |
 | Forge | 1.16.5 | 0.3.2g |
 | Forge | 1.17.1 | 0.4 |
@@ -55,6 +54,8 @@ Choose the build that matches both your Minecraft version and Create version.
 | Fabric | 1.20.1 | 6.0.x |
 | Fabric | 1.21.1 | 6.0.x |
 | NeoForge | 1.21.1 | 6.0.x |
+
+Forge 1.14.4 / Create 0.2.3 is no longer maintained.
 
 ## Dependencies
 

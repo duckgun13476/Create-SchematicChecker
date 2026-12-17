@@ -16,7 +16,7 @@ $rootWrapper = Join-Path $root 'gradlew.bat'
 $legacy114 = Join-Path $root 'project/forge/1.14.4-0.2.3'
 
 $variants = @(
-    @{ Name = 'forge-1.14.4-0.2.3'; Home = $legacy114; Wrapper = $rootWrapper; Task = ':compileJava'; Extra = @('--configure-on-demand') }
+    @{ Name = 'forge-1.14.4-0.2.3'; Home = $legacy114; Wrapper = $rootWrapper; Task = ':compileJava'; Extra = @('--configure-on-demand'); Maintained = $false }
     @{ Name = 'forge-1.15.2-0.3.1'; Home = $root; Wrapper = $rootWrapper; Task = ':forge-1.15.2-0.3.1:compileJava'; Extra = @('--configure-on-demand') }
     @{ Name = 'forge-1.16.5-0.3.2g'; Home = $root; Wrapper = $rootWrapper; Task = ':forge-1.16.5-0.3.2g:compileJava'; Extra = @('--configure-on-demand') }
     @{ Name = 'forge-1.17.1-0.4'; Home = $root; Wrapper = $rootWrapper; Task = ':forge-1.17.1-0.4:compileJava'; Extra = @('--configure-on-demand') }
@@ -34,7 +34,7 @@ if (@($Skip | Where-Object { $_ -match '^@\(' }).Count -gt 0) {
     throw 'PowerShell array syntax was passed as a literal. Use -Command for -Skip @(...), or use -SkipCsv name1,name2.'
 }
 $skipNames = @($Skip) + @($SkipCsv.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-$selected = if ($Target -eq 'All') { @($variants | Where-Object { $_.Name -notin $skipNames }) } else { @($variants | Where-Object Name -eq $Target) }
+$selected = if ($Target -eq 'All') { @($variants | Where-Object { $_.Maintained -ne $false -and $_.Name -notin $skipNames }) } else { @($variants | Where-Object Name -eq $Target) }
 if ($selected.Count -eq 0) {
     throw "Unknown target '$Target'. Valid targets: $($variants.Name -join ', ')"
 }
