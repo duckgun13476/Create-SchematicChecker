@@ -3,14 +3,7 @@ package com.Pink_Cats.createschematicchecker.FancyConfig;
 
 import com.Pink_Cats.createschematicchecker.lang.Message;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,48 +23,9 @@ public class ConfigRegister {
     public static final String CommitBreak = "#----------------------------------------------------------------------";
     static final String ConfigPath = "config/CSC/config.toml";
     private static final String ConfigVersionKey = "ConfigVersion";
-    private static Path upgradedConfigArchive;
-    private static final List<String> MIGRATABLE_CONFIG_KEYS = Arrays.asList(
-            "Language",
-            "UUID",
-            "core.Enable",
-            "core.WhiteListModEnable",
-            "core.ShowWhitelistModeNotice",
-            "core.KillEntity",
-            "debug.DebugTotalBlock",
-            "debug.DebugCheatFind",
-            "debug.EnableBackup",
-            "debug.problem",
-            "function.checkBelt",
-            "function.TryRemoveBeltNotKill",
-            "function.TryRemoveFluidTankNotKill",
-            "function.fixQuarkLavaFluidloggedDuplication",
-            "function.validateChainConveyorRidingPacket",
-            "function.validateFilterScreenPacket",
-            "function.blockRadialWrenchMenuPacket",
-            "function.maxBeltCheatLimit",
-            "function.maxConveyorCheatDistanceLimit",
-            "function.maxConveyorCheatLimit",
-            "function.maxConveyorAllowDegree",
-            "online.enableAutoUpdate",
-            "online.enableManualConfig",
-            "online.UpdateInfo",
-            "online.report",
-            "online.reportEndpoint",
-            "online.reportToken"
-    );
-    static {
-        ensureValidConfigToml();
-        archiveOutdatedConfigToml();
-    }
     private static final ConfigValue ConfigBuild = new ConfigValue();
-    private static final SimpleTomlEditor tomlEditor = new SimpleTomlEditor(ConfigPath);
-    public static String DefineLanguage;
-    static {
-        Object languageValue = ConfigHook.readToml(ConfigPath).get("Language");
-        DefineLanguage = (languageValue != null) ? languageValue.toString() : "en_us";
-    }
-
+    private static final SimpleTomlEditor tomlEditor = ConfigValue.tomlEditor;
+    public static String DefineLanguage = (String) tomlEditor.ConfigValue_IO("Language", "en_us");
 
     public static ConfigValue.ConfigString CONFIG_VERSION = ConfigBuild
             .define(ConfigVersionKey, csc_version)
@@ -343,10 +297,8 @@ public class ConfigRegister {
             .comment("config.debug.problem");
 
     static {
-        syncConfigComments();
-        if (upgradedConfigArchive != null) {
-            RetiredConfigEntries.appendFromArchive(upgradedConfigArchive, Path.of(ConfigPath), ConfigValue.registeredKeys);
-        }
+        tomlEditor.finishRegistration();
+        CONFIG_VERSION.reload();
     }
 
 
@@ -477,9 +429,9 @@ public class ConfigRegister {
         report_schematic =  REPORT_SCHEMATIC.getDefaultValue();
         report_endpoint = REPORT_ENDPOINT.getDefaultValue();
         report_token = REPORT_TOKEN.getDefaultValue();
-        refreshReportTransportFromToml();
+
         max_conveyor_degree = MAX_CONVEYOR_DEGREE.getDefaultValue();
-        syncConfigComments();
+
         UpdateRuleThread(log);
         return log;
         } finally { com.Pink_Cats.createschematicchecker.audit.ScanEpoch.endMutation(); }
@@ -489,7 +441,7 @@ public class ConfigRegister {
     public static List<String> CSC_RELOAD() {
         com.Pink_Cats.createschematicchecker.audit.ScanEpoch.beginMutation();
         try {
-        ensureValidConfigToml();
+        tomlEditor.reload();
         Message.FM(translateDirect("console.reload1"));
         List<String> list = new ArrayList<String>();
         CONFIG_VERSION.reload();
@@ -532,33 +484,6 @@ public class ConfigRegister {
         } finally { com.Pink_Cats.createschematicchecker.audit.ScanEpoch.endMutation(); }
     }
 
-    /**
-     * The legacy editor can retain a value read before a version migration.
-     * Read the three report transport settings from the table-aware parser at
-     * lifecycle boundaries so a migrated config and a live reload agree.
-     */
-    private static void refreshReportTransportFromToml() {
-        Map<String, Object> values = ConfigHook.readToml(ConfigPath);
-
-        Object reportValue = values.get("online.report");
-        if (reportValue instanceof Boolean) {
-            report_schematic = (Boolean) reportValue;
-            REPORT_SCHEMATIC.setValue(report_schematic);
-        }
-
-        Object endpointValue = values.get("online.reportEndpoint");
-        if (endpointValue instanceof String && !((String) endpointValue).trim().isEmpty()) {
-            report_endpoint = ((String) endpointValue).trim();
-            REPORT_ENDPOINT.setValue(report_endpoint);
-        }
-
-        Object tokenValue = values.get("online.reportToken");
-        if (tokenValue instanceof String && !((String) tokenValue).trim().isEmpty()) {
-            report_token = ((String) tokenValue).trim();
-            REPORT_TOKEN.setValue(report_token);
-        }
-    }
-
     public static void setWhiteListModeNotice(boolean enabled) {
         com.Pink_Cats.createschematicchecker.audit.ScanEpoch.beginMutation();
         try {
@@ -577,162 +502,8 @@ public class ConfigRegister {
         } finally { com.Pink_Cats.createschematicchecker.audit.ScanEpoch.endMutation(); }
     }
 
-    private static void ensureValidConfigToml() {
-        String validateResult = ConfigHook.validateToml(ConfigPath);
-        if (validateResult == null) {
-            return;
-        }
-
-        try {
-            Path configFile = Path.of(ConfigPath);
-            if (Files.exists(configFile)) {
-                String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy_MM_dd_HH_mm_ss"));
-                String originalFileName = configFile.getFileName().toString();
-                Path backupFile = configFile.resolveSibling(originalFileName + ".problem_" + timestamp+".toml");
-                Files.move(configFile, backupFile, StandardCopyOption.REPLACE_EXISTING);
-                Message.FE("[CSC] Invalid config.toml detected, moved to " + backupFile.toAbsolutePath() + ". Reason: " + validateResult);
-            }
-            Files.deleteIfExists(Path.of(ConfigPath));
-            Files.createFile(Path.of(ConfigPath));
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to recover invalid config.toml: " + e.getMessage(), e);
-        }
-    }
-
-    private static void archiveOutdatedConfigToml() {
-        try {
-            Path configFile = Path.of(ConfigPath);
-            if (!Files.exists(configFile) || Files.size(configFile) == 0) {
-                return;
-            }
-
-            new SimpleTomlEditor(ConfigPath).relocateTopLevelKeyIfNeeded(ConfigVersionKey);
-            Map<String, Object> oldConfig = ConfigHook.readToml(ConfigPath);
-            Object versionValue = oldConfig.get(ConfigVersionKey);
-            String configVersion = versionValue == null ? null : versionValue.toString();
-            if (csc_version.equals(configVersion)) {
-                return;
-            }
-            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy_MM_dd_HH_mm_ss"));
-            Path archiveFile = configFile.resolveSibling("config_old_" + timestamp + ".toml");
-            Files.move(configFile, archiveFile, StandardCopyOption.REPLACE_EXISTING);
-            upgradedConfigArchive = archiveFile;
-            Files.deleteIfExists(configFile);
-            Files.createFile(configFile);
-            writeMigratedConfigValues(configFile, oldConfig);
-            ConfigArchiveNotice.markArchived(configVersion, csc_version, archiveFile.toAbsolutePath());
-            Message.FW("[CSC] Old config.toml archived to " + archiveFile.toAbsolutePath()
-                    + " because ConfigVersion changed from "
-                    + (configVersion == null ? "missing" : configVersion)
-                    + " to "
-                    + csc_version);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to archive outdated config.toml: " + e.getMessage(), e);
-        }
-    }
-
-    private static String languageFromOldConfig(Object languageValue) {
-        if (languageValue == null) {
-            return "en_us";
-        }
-        String oldLanguage = languageValue.toString().trim();
-        return oldLanguage.isEmpty() ? "en_us" : oldLanguage;
-    }
-
-    private static void writeMigratedConfigValues(Path configFile, Map<String, Object> oldConfig) throws IOException {
-        SimpleTomlEditor newConfigEditor = new SimpleTomlEditor(configFile.toString());
-        newConfigEditor.ConfigValue_IO(ConfigVersionKey, csc_version);
-        newConfigEditor.ConfigValue_IO("Language", languageFromOldConfig(oldConfig.get("Language")));
-        for (String key : MIGRATABLE_CONFIG_KEYS) {
-            if ("Language".equals(key)) {
-                continue;
-            }
-            Object oldValue = oldConfig.get(key);
-            if (isMigratableScalar(oldValue)) {
-                newConfigEditor.ConfigValue_IO(key, oldValue);
-            }
-        }
-    }
-
-    private static boolean isMigratableScalar(Object value) {
-        return value instanceof String
-                || value instanceof Boolean
-                || value instanceof Integer;
-    }
-
-    private static void syncConfigComments() {
-        syncComments(ConfigVersionKey, CommitBreak, "config.ConfigVersion");
-        syncComments("Language",
-                CommitBreak,
-                "config.explain1",
-                "config.explain2",
-                "config.explain3",
-                "config.explain4",
-                "config.explain5",
-                "config.explain6",
-                "config.explain7",
-                "config.explain8",
-                "config.explain9",
-                "config.explain10",
-                "config.lang");
-        syncComments("core.Enable", CommitBreak, "config.EnableOrNot");
-        syncComments("core.WhiteListModEnable", CommitBreak, "config.WhiteListModEnable");
-        syncComments("core.ShowWhitelistModeNotice", CommitBreak, "config.ShowWhitelistModeNotice");
-        syncComments("core.WhiteListModList", CommitBreak, "config.WhiteListMod");
-        syncComments("core.BanBlock", CommitBreak, "core.BanBlock", "core.BanBlock2", "config.ResourceIdWildcard");
-        syncComments("core.BanTag", CommitBreak, "config.BanTag");
-        syncComments("core.KillEntity", CommitBreak, "config.KillEntity", "config.KillEntity2", "config.KillEntity3");
-        syncComments("core.BanEntity", CommitBreak, "config.BanEntity", "config.BanEntity2", "config.ResourceIdWildcard");
-        syncComments("core.whitelistEntity", CommitBreak, "config.whitelistEntity", "config.whitelistEntity2", "config.whitelistEntity3", "config.ResourceIdWildcard");
-        syncComments("debug.DebugTotalBlock", CommitBreak, "config.DebugTotalBlock");
-        syncComments("debug.DebugCheatFind", CommitBreak, "config.DebugCheatFind");
-        syncComments("debug.EnableBackup", CommitBreak, "config.EnableBackup", "config.EnableBackup2", "config.EnableBackup3");
-        syncComments("function.checkBelt", CommitBreak, "config.checkBelt", "config.checkBelt2");
-        syncComments("function.TryRemoveBeltNotKill", CommitBreak, "config.TryRemoveBeltNotKill", "config.TryRemoveBeltNotKill2");
-        syncComments("function.TryRemoveFluidTankNotKill", CommitBreak, "config.TryRemoveFluidTankNotKill", "config.TryRemoveFluidTankNotKill2");
-        syncComments("function.fixQuarkLavaFluidloggedDuplication", CommitBreak, "config.fixQuarkLavaFluidloggedDuplication");
-        syncComments("function.blockRadialWrenchMenuPacket", CommitBreak, "config.blockRadialWrenchMenuPacket");
-        syncComments("function.maxBeltCheatLimit", CommitBreak, "config.maxBeltCheatLimit", "config.maxBeltCheatLimit2");
-        syncComments("function.maxConveyorCheatDistanceLimit", CommitBreak, "config.maxConveyorCheatDistanceLimit", "config.maxConveyorCheatDistanceLimit2");
-        syncComments("function.maxConveyorCheatLimit", CommitBreak, "config.maxConveyorCheatLimit", "config.maxConveyorCheatLimit2");
-        syncComments("function.maxConveyorAllowDegree", CommitBreak, "config.maxConveyorAllowDegree");
-        syncComments("online.enableAutoUpdate", CommitBreak,
-                "config.online.enableAutoUpdate1",
-                "config.online.enableAutoUpdate2",
-                "config.online.enableAutoUpdate3",
-                "config.online.enableAutoUpdate4",
-                "config.online.enableAutoUpdate5");
-        syncComments("online.enableManualConfig", CommitBreak,
-                "config.online.enableManualConfig1",
-                "config.online.enableManualConfig2",
-                "config.online.enableManualConfig3",
-                "config.online.enableManualConfig4",
-                "config.online.enableManualConfig5",
-                "config.online.enableManualConfig6",
-                "config.online.enableManualConfig7",
-                "config.online.enableManualConfig8");
-        syncComments("online.UpdateInfo", CommitBreak, "config.online.UpdateInfo");
-        syncComments("online.report", CommitBreak, "config.debug.report");
-        syncComments("online.reportEndpoint", CommitBreak, "config.online.reportEndpoint");
-        syncComments("online.reportToken", "config.online.reportToken");
-        syncComments("debug.problem", CommitBreak, "config.debug.problem");
-        tomlEditor.compactBlankLinesInSections();
-    }
-
     private static String newReportToken() {
         return java.util.UUID.randomUUID().toString() + java.util.UUID.randomUUID().toString();
     }
-
-    private static void syncComments(String key, String... commentKeys) {
-        tomlEditor.relocateKeyToParentSectionIfNeeded(key);
-        List<String> comments = Arrays.stream(commentKeys)
-                .map(translateKey -> CommitBreak.equals(translateKey) ? CommitBreak : translateDirect(translateKey))
-                .collect(java.util.stream.Collectors.toList());
-        tomlEditor.syncCommentsAboveKey(key, comments);
-    }
-
-
-
-
 
 }

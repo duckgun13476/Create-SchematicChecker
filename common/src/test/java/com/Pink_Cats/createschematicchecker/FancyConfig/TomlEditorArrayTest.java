@@ -1,5 +1,6 @@
 package com.Pink_Cats.createschematicchecker.FancyConfig;
 
+import com.Pink_Cats.createschematicchecker.lang.CSCLanguage;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,6 +27,109 @@ public final class TomlEditorArrayTest {
             String rewritten = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
             if (!rewritten.contains("After = 7")) throw new AssertionError("following configuration lost");
         }
+        migrateAndReload();
+        sameVersionDoesNotRetire();
+        for (String lang : Arrays.asList("en_us", "zh_cn", "zh_tw", "ja_jp")) checkHelp(lang);
         System.out.println("TOML_EDITOR_ARRAY_TEST_PASS");
+    }
+
+    private static void sameVersionDoesNotRetire() throws Exception {
+        Path file = Files.createTempDirectory("csc-same-version-").resolve("config.toml");
+        String original = "ConfigVersion = \"new\"\n[core]\nEnable = true\nExtra = 7\n";
+        Files.write(file, original.getBytes(StandardCharsets.UTF_8));
+        SimpleTomlEditor editor = new SimpleTomlEditor(file.toString());
+        editor.ConfigValue_IO("ConfigVersion", "new");
+        editor.ConfigValue_IO("core.Enable", true);
+        editor.finishRegistration();
+        editor.reload();
+        editor.setScalarValue("core.Enable", false);
+        String result = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+        if (!result.contains("Extra = 7") || result.contains("# --- CSC: inactive"))
+            throw new AssertionError("Same-version reload retired a setting: " + result);
+    }
+
+    private static void checkHelp(String language) throws Exception {
+        Path file = Files.createTempDirectory("csc-help-").resolve("config.toml");
+        String version = CSCLanguage.getTranslation(language, "config.ConfigVersion");
+        String distance = CSCLanguage.getTranslation(language, "config.maxConveyorCheatDistanceLimit");
+        String timeout = CSCLanguage.getTranslation(language, "legacy.config.DelayTime");
+        if (version == null || distance == null || timeout == null) throw new AssertionError(language);
+        String original = "# " + CSCLanguage.getTranslation(language, "legacy.config.ConfigVersion")
+                + "\n# custom version\nConfigVersion = \"old\"\n[core]\nEnable = true\n"
+                + "# owner\n# " + timeout + "\n# custom timeout\n\t#\tDelayTime=25 # saved\n"
+                + "#DelayTime=12\n# DelayTime = example\n[function]\n# DelayTime = 7\n"
+                + "# " + CSCLanguage.getTranslation(language, "legacy.config.maxConveyorCheatDistanceLimit")
+                + "\n# limit note\nmaxConveyorCheatDistanceLimit = 10\n"
+                + "# validateFilterScreenPacket = false\n  #blockRadialWrenchMenuPacket=true\n";
+        Files.write(file, original.getBytes(StandardCharsets.UTF_8));
+        SimpleTomlEditor editor = new SimpleTomlEditor(file.toString());
+        editor.ConfigValue_IO("ConfigVersion", "new");
+        editor.ConfigValue_IO("core.Enable", true);
+        editor.ConfigValue_IO("function.maxConveyorCheatDistanceLimit", 50);
+        editor.ConfigValue_IO("function.validateFilterScreenPacket", true);
+        editor.finishRegistration();
+        String result = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+        if (!result.startsWith("# " + version + "\n# custom version")
+                || !result.contains("# " + distance + "\n# limit note")
+                || !result.contains("# owner\n# " + timeout + "\n# custom timeout\n\t#\tDelayTime=25 # saved\n#DelayTime=12")
+                || !result.contains("# DelayTime = example")
+                || !result.contains("# DelayTime = 7\n")
+                || !result.contains("# validateFilterScreenPacket = false")
+                || !result.contains("  #blockRadialWrenchMenuPacket=true")) throw new AssertionError(result);
+        editor.reload();
+        if (!result.equals(new String(Files.readAllBytes(file), StandardCharsets.UTF_8)))
+            throw new AssertionError("Non-idempotent migration: " + language);
+    }
+
+    private static void migrateAndReload() throws Exception {
+        Path dir = Files.createTempDirectory("csc-config-test-");
+        Path file = dir.resolve("config.toml");
+        String original = "\uFEFF# owner\r\nConfigVersion = \"old\"\r\n[core]\r\nEnable = false # keep\r\n# old timeout\r\nDelayTime = 40\r\n"
+                + "Old = [\r\n  \"x]#\", # old material\r\n]\r\n[retired]\r\nflag = true";
+        Files.write(file, original.getBytes(StandardCharsets.UTF_8));
+        SimpleTomlEditor editor = new SimpleTomlEditor(file.toString());
+        editor.ConfigValue_IO("ConfigVersion", "new");
+        editor.ConfigValue_IO("debug.problem", false);
+        editor.ConfigValue_IO("core.Enable", true);
+        editor.ConfigValue_IO("core.List", new String[]{"custom"});
+        editor.insertCommentAboveKeyIfMissing("core.List", "list help");
+        editor.finishRegistration();
+        String migrated = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+        if (!migrated.startsWith("\uFEFF# owner\r\nConfigVersion = \"new\"\r\n[core]\r\nEnable = false # keep\r\n# old timeout\r\n    # list help")
+                || !migrated.contains("problem = false\r\n\r\n\r\n\r\n\r\n# --- CSC: inactive settings (not loaded) ---")
+                || !migrated.contains("# [core]\r\n# DelayTime = 40")
+                || !migrated.contains("# Old = [\r\n#   \"x]#\", # old material\r\n# ]")
+                || !migrated.endsWith("# [retired]\r\n# flag = true")
+                || !migrated.contains("# list help\r\n    List = [\"custom\"]"))
+            throw new AssertionError(migrated);
+        editor.reload();
+        editor.reload();
+        try (java.util.stream.Stream<Path> paths = Files.list(dir)) {
+            if (paths.count() != 2 || !migrated.equals(new String(Files.readAllBytes(file), StandardCharsets.UTF_8)))
+                throw new AssertionError("Repeated migration");
+        }
+        try (java.util.stream.Stream<Path> paths = Files.list(dir)) {
+            Path backup = paths.filter(path -> path.getFileName().toString().startsWith("config_old_"))
+                    .findFirst().orElseThrow(() -> new AssertionError("Migration backup missing"));
+            if (!original.equals(new String(Files.readAllBytes(backup), StandardCharsets.UTF_8)))
+                throw new AssertionError("Migration backup differs from original");
+        }
+        editor.ConfigValue_IO("other.NewOption", false);
+        editor.reload();
+        String updated = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+        if (!updated.contains("NewOption = false\r\n\r\n\r\n\r\n\r\n# --- CSC:")
+                || updated.indexOf("DelayTime") != updated.lastIndexOf("DelayTime")) throw new AssertionError(updated);
+        editor.setScalarValue("core.Enable", true);
+        for (String broken : new String[]{"Enable = false\nEnable = true", "Enable = 1", "List = [\"a\""}) {
+            byte[] bytes = ("[core]\n" + broken).getBytes(StandardCharsets.UTF_8);
+            Files.write(file, bytes);
+            try {
+                editor.reload();
+                throw new AssertionError("Bad reload accepted");
+            } catch (IllegalArgumentException expected) {
+                if (!Boolean.TRUE.equals(editor.ConfigValue_IO("core.Enable", false))
+                        || !Arrays.equals(bytes, Files.readAllBytes(file))) throw new AssertionError("Bad reload mutated state");
+            }
+        }
     }
 }

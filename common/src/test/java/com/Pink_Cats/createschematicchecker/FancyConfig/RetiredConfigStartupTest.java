@@ -20,9 +20,15 @@ public final class RetiredConfigStartupTest {
                 || !output.contains("# DelayTime = 40")
                 || !output.contains("# RetiredExample = 40"))
             throw new AssertionError(output);
-        java.lang.reflect.Method sync = ConfigRegister.class.getDeclaredMethod("syncConfigComments");
-        sync.setAccessible(true);
-        sync.invoke(null);
+        try {
+            java.lang.reflect.Method reload = SimpleTomlEditor.class.getDeclaredMethod("reload");
+            reload.setAccessible(true);
+            reload.invoke(ConfigValue.tomlEditor);
+        } catch (NoSuchMethodException legacyEditor) {
+            java.lang.reflect.Method sync = ConfigRegister.class.getDeclaredMethod("syncConfigComments");
+            sync.setAccessible(true);
+            sync.invoke(null);
+        }
         output = new String(Files.readAllBytes(config), StandardCharsets.UTF_8);
         if (!output.contains("# RetiredExample = 40")) throw new AssertionError("Comment synchronization lost retired value");
         try (Stream<Path> files = Files.list(dir)) {

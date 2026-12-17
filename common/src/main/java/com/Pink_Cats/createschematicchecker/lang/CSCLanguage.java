@@ -33,7 +33,7 @@ public class CSCLanguage {
         return translation != null ? translation : key;
     }
 
-    private static String getTranslation(String language, String key) {
+    public static String getTranslation(String language, String key) {
         Map<String, String> languageMap = jsonLanguageDictionary.computeIfAbsent(language, CSCLanguage::loadJsonLanguage);
         return languageMap.get(key);
     }
