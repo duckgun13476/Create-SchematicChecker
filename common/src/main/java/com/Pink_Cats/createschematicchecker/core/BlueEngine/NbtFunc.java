@@ -691,6 +691,7 @@ public class NbtFunc {
             //conveyor mismatch  -5  6  -3
             List<String> mismatch_conveyor_controller = new ArrayList<>(List.of());
             Map<String, Set<String>> mismatch_conveyor_connections = new HashMap<>();
+            Set<String> reportedConveyorAngles = new HashSet<>();
             for (int i = 0; i < Location.size(); i++) {
                 for (int[] item : Destination.get(i)) {
                     // Match Create 6: horizontal run minus 1.5, with absolute vertical rise.
@@ -699,14 +700,22 @@ public class NbtFunc {
                     double angleA = Math.toDegrees(Math.atan2(verticalRise, Math.max(0, horizontalRun)));
 
 
-                    if (horizontalRun <= 0 || verticalRise > horizontalRun
-                            || angleA > (long) max_conveyor_degree + 1L) {
-
-
-
+                    boolean invalidGeometry = horizontalRun <= 0 || verticalRise > horizontalRun;
+                    boolean exceedsConfiguredAngle = angleA > (long) max_conveyor_degree + 1L;
+                    if (invalidGeometry || exceedsConfiguredAngle) {
                         Cheat = true;
-                        CheatLog.add(translateDirect("console.cheat.conveyor.angle") + " "
-                                + String.format(java.util.Locale.ROOT, "%.2f", angleA) + "°");
+                        String actualAngle = String.format(java.util.Locale.ROOT, "%.2f", angleA) + "°";
+                        int[] origin = Location.get(i);
+                        String start = Arrays.toString(origin);
+                        String end = Arrays.toString(new int[] {origin[0] + item[0], origin[1] + item[1], origin[2] + item[2]});
+                        String connection = start.compareTo(end) <= 0 ? start + "|" + end : end + "|" + start;
+                        if (invalidGeometry && reportedConveyorAngles.add("geometry|" + connection)) {
+                            CheatLog.add(translateDirect("console.cheat.conveyor.geometry") + " " + actualAngle);
+                        }
+                        if (exceedsConfiguredAngle && reportedConveyorAngles.add("angle|" + connection)) {
+                            CheatLog.add(translateDirect("console.cheat.conveyor.angle") + " " + actualAngle
+                                    + " [" + max_conveyor_degree + "° + 1°]");
+                        }
                     }
                     double distance = Math.hypot(Math.hypot(item[0], item[2]), item[1]);
                     int chainConveyorLimit = effectiveChainConveyorDistanceLimit();

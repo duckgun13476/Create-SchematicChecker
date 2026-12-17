@@ -103,7 +103,8 @@
   "console.csc.belt.idOnlyRemoved": "已移除 %d 个数据损坏的机械传送带方块；此蓝图的传送带均不会打印。",
   "console.csc.belt.idOnlyRejected": "机械传送带方块实体数据不完整，且已关闭传送带剔除功能。",
   "csc.belt.idOnlyPlayer": "CSC 已从你的蓝图移除 %d 个数据损坏的机械传送带；这些传送带不会打印。",
-  "console.cheat.conveyor.angle": "链式传动轮的角度被篡改，超过了45度 实际值：",
+  "console.cheat.conveyor.angle": "链式传动轮角度超过配置限制。实际角度：",
+  "console.cheat.conveyor.geometry": "链式传动轮连接的水平距离或坡度不符合要求。实际角度：",
   "console.cheat.conveyor.distance": "链式传动轮的长度超过了配置文件的上限 [实际值|配置值]",
   "console.cheat.conveyor.tooClose": "链式传动轮连接短于机械动力允许的最小距离，实际值：",
   "console.cheat.conveyor.limit": "链式传动轮不匹配的数量超过了配置文件的作弊阈值！ [实际值|配置值]",
@@ -196,5 +197,5 @@
   "config.online.reportEndpoint": "CSC v2 蓝图上报地址。除非自行部署兼容服务，否则请保留默认 HTTPS 地址。",
   "config.online.reportToken": "本服务器的 CSC 上报凭据，会自动生成一次。请勿泄露；删除后会将本服务器重新登记。",
   "core.decode.ZipError": "蓝图发生了解析错误，蓝图可能已经损坏~",
-  "config.maxConveyorAllowDegree": "链式传动轮的最大允许角度 原版默认为45° 任何大于此值都篡改了蓝图nbt，但此设置允许自定义"
+  "config.maxConveyorAllowDegree": "链式传动轮最大允许角度（默认 45 度），判定时有 1 度容差。负数生效为 0，Create 的几何限制仍然适用。"
 }
