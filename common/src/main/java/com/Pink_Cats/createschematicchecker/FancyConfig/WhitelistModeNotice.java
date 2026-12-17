@@ -21,6 +21,7 @@ public final class WhitelistModeNotice {
     }
 
     public static synchronized void markForCurrentStartup(boolean noticeEnabled, boolean modeEnabled) {
+        notifiedOperators.clear();
         updateForCurrentStartup(noticeEnabled, modeEnabled);
         if (pending) {
             Message.FM(noticeText());
@@ -28,7 +29,7 @@ public final class WhitelistModeNotice {
     }
 
     public static synchronized void updateForCurrentStartup(boolean noticeEnabled, boolean modeEnabled) {
-        notifiedOperators.clear();
+        if (pending != noticeEnabled || whitelistModeEnabled != modeEnabled) notifiedOperators.clear();
         whitelistModeEnabled = modeEnabled;
         pending = noticeEnabled;
     }

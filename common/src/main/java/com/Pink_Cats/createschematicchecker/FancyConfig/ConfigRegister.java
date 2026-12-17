@@ -529,6 +529,7 @@ public class ConfigRegister {
         REPORT_TOKEN.reload();
         MAX_CONVEYOR_DEGREE.reload();
         CSC_INIT(list);
+        WhitelistModeNotice.updateForCurrentStartup(white_list_mod_notice, white_list_mod_enable);
         Message.FM(translateDirect("console.reload2"));
         return list;
         } finally { com.Pink_Cats.createschematicchecker.audit.ScanEpoch.endMutation(); }
