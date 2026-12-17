@@ -54,7 +54,10 @@ public class Createschematicchecker {
     public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         Object player = eventPlayer(event);
         ConfigArchiveNotice.tryNotifyPlayer(player);
-        WhitelistModeNotice.tryNotifyPlayer(player);
+        net.minecraft.entity.player.PlayerEntity operator = event.getPlayer();
+        WhitelistModeNotice.tryNotifyPlayer(operator.getUniqueID().toString(), operator.hasPermissionLevel(4),
+                (text, color) -> operator.sendMessage(new net.minecraft.util.text.StringTextComponent(text)
+                        .applyTextStyle(net.minecraft.util.text.TextFormatting.valueOf(color))));
     }
 
     private static Object eventPlayer(Object event) {

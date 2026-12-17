@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 
 import static com.Pink_Cats.createschematicchecker.lang.CSCLanguage.translateDirect;
 
@@ -45,6 +46,15 @@ public final class WhitelistModeNotice {
         }
 
         sendMessage(player, messageLines());
+    }
+
+    public static void tryNotifyPlayer(String operatorId, boolean permitted, BiConsumer<String, String> sendLine) {
+        if (!permitted || !shouldNotify(operatorId)) {
+            return;
+        }
+        for (NoticeLine line : messageLines()) {
+            sendLine.accept(line.text, line.colorName);
+        }
     }
 
     public static synchronized void clear() {
