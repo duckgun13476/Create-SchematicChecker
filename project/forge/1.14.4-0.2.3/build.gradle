@@ -146,6 +146,7 @@ dependencies {
 
     compileOnly 'org.jetbrains:annotations:22.0.0'
     compileOnly 'org.spongepowered:mixin:0.8.4'
+    runtimeOnly 'org.spongepowered:mixin:0.8.4'
     implementation files(remappedCreateJar)
 
     annotationProcessor 'org.spongepowered:mixin:0.8.4:processor'
