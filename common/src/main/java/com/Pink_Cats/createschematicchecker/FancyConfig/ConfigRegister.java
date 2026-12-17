@@ -25,6 +25,8 @@ public class ConfigRegister {
     private static final String ConfigVersionKey = "ConfigVersion";
     private static final ConfigValue ConfigBuild = new ConfigValue();
     private static final SimpleTomlEditor tomlEditor = ConfigValue.tomlEditor;
+    private static final boolean CREATE_6 = ConfigRegister.class.getResource(
+            "/com/Pink_Cats/createschematicchecker/mixin/FilterScreenPacketMixin.class") != null;
     public static String DefineLanguage = (String) tomlEditor.ConfigValue_IO("Language", "en_us");
 
     public static ConfigValue.ConfigString CONFIG_VERSION = ConfigBuild
@@ -210,17 +212,17 @@ public class ConfigRegister {
             .comment(CommitBreak)
             .comment("config.fixQuarkLavaFluidloggedDuplication");
 
-    public static ConfigValue.ConfigBoolean VALIDATE_CHAIN_CONVEYOR_RIDING_PACKET = ConfigBuild
+    public static ConfigValue.ConfigBoolean VALIDATE_CHAIN_CONVEYOR_RIDING_PACKET = !CREATE_6 ? null : ConfigBuild
             .define("function.validateChainConveyorRidingPacket", true)
             .comment(CommitBreak)
             .comment("config.validateChainConveyorRidingPacket");
 
-    public static ConfigValue.ConfigBoolean VALIDATE_FILTER_SCREEN_PACKET = ConfigBuild
+    public static ConfigValue.ConfigBoolean VALIDATE_FILTER_SCREEN_PACKET = !CREATE_6 ? null : ConfigBuild
             .define("function.validateFilterScreenPacket", true)
             .comment(CommitBreak)
             .comment("config.validateFilterScreenPacket");
 
-    public static ConfigValue.ConfigBoolean BLOCK_RADIAL_WRENCH_MENU_PACKET = ConfigBuild
+    public static ConfigValue.ConfigBoolean BLOCK_RADIAL_WRENCH_MENU_PACKET = !CREATE_6 ? null : ConfigBuild
             .define("function.blockRadialWrenchMenuPacket", false)
             .comment(CommitBreak)
             .comment("config.blockRadialWrenchMenuPacket");
@@ -313,9 +315,9 @@ public class ConfigRegister {
     public static boolean remove_belt_instead_kill = TRY_REMOVE_PROBLEM_BELT_NOT_KILL.getDefaultValue();
     public static boolean remove_fluid_tank_instead_kill = TRY_REMOVE_PROBLEM_FLUID_TANK_NOT_KILL.getDefaultValue();
     public static boolean fix_quark_lava_fluidlogged_duplication = FIX_QUARK_LAVA_FLUIDLOGGED_DUPLICATION.getDefaultValue();
-    public static boolean validate_chain_conveyor_riding_packet = VALIDATE_CHAIN_CONVEYOR_RIDING_PACKET.getDefaultValue();
-    public static boolean validate_filter_screen_packet = VALIDATE_FILTER_SCREEN_PACKET.getDefaultValue();
-    public static boolean block_radial_wrench_menu_packet = BLOCK_RADIAL_WRENCH_MENU_PACKET.getDefaultValue();
+    public static boolean validate_chain_conveyor_riding_packet = CREATE_6 && VALIDATE_CHAIN_CONVEYOR_RIDING_PACKET.getDefaultValue();
+    public static boolean validate_filter_screen_packet = CREATE_6 && VALIDATE_FILTER_SCREEN_PACKET.getDefaultValue();
+    public static boolean block_radial_wrench_menu_packet = CREATE_6 && BLOCK_RADIAL_WRENCH_MENU_PACKET.getDefaultValue();
     public static String[] ban_entity = BAN_ENTITY.getDefaultValue();
     public static String[] whitelist_entity = WHITELIST_ENTITY.getDefaultValue();
     public static boolean enable_backup = ENABLE_SCHEMATIC_BACKUP.getDefaultValue();
@@ -418,9 +420,9 @@ public class ConfigRegister {
         remove_belt_instead_kill = TRY_REMOVE_PROBLEM_BELT_NOT_KILL.getDefaultValue();
         remove_fluid_tank_instead_kill = TRY_REMOVE_PROBLEM_FLUID_TANK_NOT_KILL.getDefaultValue();
         fix_quark_lava_fluidlogged_duplication = FIX_QUARK_LAVA_FLUIDLOGGED_DUPLICATION.getDefaultValue();
-        validate_chain_conveyor_riding_packet = VALIDATE_CHAIN_CONVEYOR_RIDING_PACKET.getDefaultValue();
-        validate_filter_screen_packet = VALIDATE_FILTER_SCREEN_PACKET.getDefaultValue();
-        block_radial_wrench_menu_packet = BLOCK_RADIAL_WRENCH_MENU_PACKET.getDefaultValue();
+        validate_chain_conveyor_riding_packet = CREATE_6 && VALIDATE_CHAIN_CONVEYOR_RIDING_PACKET.getDefaultValue();
+        validate_filter_screen_packet = CREATE_6 && VALIDATE_FILTER_SCREEN_PACKET.getDefaultValue();
+        block_radial_wrench_menu_packet = CREATE_6 && BLOCK_RADIAL_WRENCH_MENU_PACKET.getDefaultValue();
         whitelist_entity = WHITELIST_ENTITY.getDefaultValue();
         ban_entity = BAN_ENTITY.getDefaultValue();
         enable_backup = ENABLE_SCHEMATIC_BACKUP.getDefaultValue();
@@ -465,9 +467,11 @@ public class ConfigRegister {
         TRY_REMOVE_PROBLEM_BELT_NOT_KILL.reload();
         TRY_REMOVE_PROBLEM_FLUID_TANK_NOT_KILL.reload();
         FIX_QUARK_LAVA_FLUIDLOGGED_DUPLICATION.reload();
-        VALIDATE_CHAIN_CONVEYOR_RIDING_PACKET.reload();
-        VALIDATE_FILTER_SCREEN_PACKET.reload();
-        BLOCK_RADIAL_WRENCH_MENU_PACKET.reload();
+        if (CREATE_6) {
+            VALIDATE_CHAIN_CONVEYOR_RIDING_PACKET.reload();
+            VALIDATE_FILTER_SCREEN_PACKET.reload();
+            BLOCK_RADIAL_WRENCH_MENU_PACKET.reload();
+        }
         WHITELIST_ENTITY.reload();
         BAN_ENTITY.reload();
         ENABLE_SCHEMATIC_BACKUP.reload();
