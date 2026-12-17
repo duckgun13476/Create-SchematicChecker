@@ -35,6 +35,7 @@ public class ConfigRegister {
             "Language",
             "UUID",
             "core.Enable",
+            "core.WhiteListModEnable",
             "core.ShowWhitelistModeNotice",
             "core.KillEntity",
             "debug.DebugTotalBlock",
