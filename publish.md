@@ -28,7 +28,6 @@ dangerous addon NBT.
 - Sanitizes configurable NBT fields, tags, blocks, items, and entities.
 - Validates Create belts, chain drives, mechanical arms, filters, fluid tanks, clipboards, and other high-risk block entities.
 - Supports custom local rules through `config/CSC/user_rule.json`.
-- Can optionally sync online rule updates when enabled by the server owner.
 - Keeps logs and optional schematic backups for auditing and later investigation.
 
 ## Supported Versions
@@ -87,7 +86,7 @@ Important options:
 | `core.KillEntity` | Removes entities from schematics to prevent entity-based exploits. |
 | `core.WhiteListModEnable` | Allows only listed mod IDs to keep NBT. Recommended for public servers. |
 | `debug.EnableBackup` | Saves uploaded schematics for later auditing. Recommended. |
-| `online.enableAutoUpdate` | Allows CSC to fetch cloud rule updates. Disabled by default. |
+| `online.enableAutoUpdate` | Sends periodic heartbeats with the installation UUID, uptime and scan counts. Off by default. |
 | `online.enableManualConfig` | Enables custom rules from `config/CSC/user_rule.json`. |
 
 Manual custom rule file:
@@ -96,11 +95,7 @@ Manual custom rule file:
 config/CSC/user_rule.json
 ```
 
-Online cached rules:
-
-```text
-config/CSC/online/
-```
+CSC no longer downloads or loads online rules. Existing cache files are left untouched.
 
 ## Commands
 

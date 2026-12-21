@@ -32,7 +32,6 @@ CSC 主要面向允许玩家上传蓝图的公益服、生存服和整合包服�
 - 支持清理或阻止指定 NBT 字段、标签、方块、物品和实体。
 - 校验传送带、链式传动轮、机械手、过滤器、流体储罐、剪贴板等高风险方块实体。
 - 支持通过 `config/CSC/user_rule.json` 编写本地自定义规则。
-- 可选联网同步云端规则，服务器管理员自行决定是否启用。
 - 支持日志和蓝图备份，便于审计、追溯和后续排查。
 
 ## 支持版本
@@ -90,10 +89,10 @@ config/CSC/config.toml
 | `core.KillEntity` | 清理蓝图内实体，防止实体相关复制漏洞。 |
 | `core.WhiteListModEnable` | 仅允许白名单 mod 保留 NBT，推荐公益服开启。 |
 | `debug.EnableBackup` | 备份上传蓝图，便于后续审计，推荐开启。 |
-| `online.enableAutoUpdate` | 启动和重载时获取云端规则。定期检查更新时还会发送安装 UUID、运行时间和蓝图检查统计。默认关闭。 |
+| `online.enableAutoUpdate` | 定期发送心跳，包含安装 UUID、运行时间和蓝图检查统计。默认关闭。 |
 | `online.UpdateInfo` | 显示定期心跳返回的版本差异和云端统计。关闭提示不会停止联网。 |
 | `online.enableManualConfig` | 启用 `config/CSC/user_rule.json` 中的本地规则。 |
-| `online.report` | 独立控制蓝图样本上报，默认开启。关闭规则更新不会关闭样本上报。 |
+| `online.report` | 独立控制蓝图样本上报，默认开启。关闭心跳不会关闭样本上报。 |
 
 ### 异常蓝图样本上报
 
@@ -109,11 +108,7 @@ config/CSC/config.toml
 config/CSC/user_rule.json
 ```
 
-云端规则缓存：
-
-```text
-config/CSC/online/
-```
+CSC 不再下载或加载在线规则。旧缓存保留在原处。
 
 ## 指令
 

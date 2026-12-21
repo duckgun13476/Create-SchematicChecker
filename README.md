@@ -33,7 +33,6 @@ English | <a href="README_zh.md">简体中文</a>
 - Sanitizes configurable NBT fields, tags, blocks, items, and entities.
 - Validates Create belts, chain drives, mechanical arms, filters, fluid tanks, clipboards, and other high-risk block entities.
 - Supports custom local rules through `config/CSC/user_rule.json`.
-- Can optionally sync online rule updates when enabled by the server owner.
 - Keeps logs and optional schematic backups for auditing and later investigation.
 
 ## Supported Versions
@@ -92,10 +91,10 @@ Important options:
 | `core.KillEntity` | Removes entities from schematics to prevent entity-based exploits. |
 | `core.WhiteListModEnable` | Allows only listed mod IDs to keep NBT. Recommended for public servers. |
 | `debug.EnableBackup` | Saves uploaded schematics for later auditing. Recommended. |
-| `online.enableAutoUpdate` | Fetches rules at startup and reload. Periodic checks also send the installation UUID, runtime and scan counts. Off by default. |
+| `online.enableAutoUpdate` | Sends periodic heartbeats with the installation UUID, uptime and scan counts. Off by default. |
 | `online.UpdateInfo` | Shows version differences and cloud statistics from periodic heartbeats. Only controls messages. |
 | `online.enableManualConfig` | Enables custom rules from `config/CSC/user_rule.json`. |
-| `online.report` | Sends schematic samples independently of rule updates. On by default. |
+| `online.report` | Sends schematic samples independently of heartbeats. On by default. |
 
 ### Abnormal schematic sample reports
 
@@ -112,11 +111,7 @@ Manual custom rule file:
 config/CSC/user_rule.json
 ```
 
-Online cached rules:
-
-```text
-config/CSC/online/
-```
+CSC no longer downloads or loads online rules. Existing cache files are left untouched.
 
 ## Commands
 
