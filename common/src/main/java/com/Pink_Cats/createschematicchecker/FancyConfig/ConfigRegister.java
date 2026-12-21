@@ -39,15 +39,6 @@ public class ConfigRegister {
             .define( "Language", "en_us")
             .comment(CommitBreak)
             .comment("config.explain1")
-            .comment("config.explain2")
-            .comment("config.explain3")
-            .comment("config.explain4")
-            .comment("config.explain5")
-            .comment("config.explain6")
-            .comment("config.explain7")
-            .comment("config.explain8")
-            .comment("config.explain9")
-            .comment("config.explain10")
             .comment("config.lang");
 
 
@@ -122,8 +113,6 @@ public class ConfigRegister {
                     "mekanism_extras:upgrade_creative",
                     "the_vmod:physgun",
                     "the_vmod:toolgun",
-                    "Item.of('tacz:ammo_box', '{Creative:1b}')",
-                    "Item.of('tacz:ammo_box', '{AllTypeCreative:1b}')",
                     "minecraft:command_block",
                     "minecraft:chain_command_block",
                     "minecraft:repeating_command_block",
@@ -147,9 +136,7 @@ public class ConfigRegister {
     public static ConfigValue.ConfigBoolean KILL_ENTITY = ConfigBuild
             .define("core.KillEntity", true)
             .comment(CommitBreak)
-            .comment("config.KillEntity")
-            .comment("config.KillEntity2")
-            .comment("config.KillEntity3");
+            .comment("config.KillEntity");
 
 
     public static ConfigValue.ConfigStringArray BAN_ENTITY = ConfigBuild
@@ -166,8 +153,6 @@ public class ConfigRegister {
                     "create:super_glue"})
             .comment(CommitBreak)
             .comment("config.whitelistEntity")
-            .comment("config.whitelistEntity2")
-            .comment("config.whitelistEntity3")
             .comment("config.ResourceIdWildcard");
 
 
@@ -350,8 +335,6 @@ public class ConfigRegister {
 
     public static String[][] Operate_modify_rule_local;
     public static String[][] ID_modify_rule_local;
-    public static String[][] Operate_modify_rule_online;
-    public static String[][] ID_modify_rule_online;
     public static String[][] Operate_modify_rule_manual;
     public static String[][] ID_modify_rule_manual;
 

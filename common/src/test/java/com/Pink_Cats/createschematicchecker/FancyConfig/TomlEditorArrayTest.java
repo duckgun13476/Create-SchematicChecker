@@ -32,8 +32,41 @@ public final class TomlEditorArrayTest {
         for (String lang : Arrays.asList("en_us", "zh_cn", "zh_tw", "ja_jp")) {
             checkHelp(lang);
             checkEntityHelp(lang);
+            checkShortHelp(lang);
         }
         System.out.println("TOML_EDITOR_ARRAY_TEST_PASS");
+    }
+
+    private static void checkShortHelp(String language) throws Exception {
+        Path file = Files.createTempDirectory("csc-short-help-").resolve("config.toml");
+        StringBuilder old = new StringBuilder();
+        for (int i = 1; i <= 10; i++)
+            old.append("# ").append(CSCLanguage.getTranslation(language, "legacy.config.explain" + i)).append('\n');
+        String note = "# " + CSCLanguage.getTranslation(language, "legacy.config.explain4") + " (edited)\n";
+        String lang = "Language = \"" + language + "\"\n[core]\n";
+        String entity = "KillEntity = false\n";
+        String list = "whitelistEntity = [\"minecraft:cow\"]\n[online]\n";
+        String auto = "enableAutoUpdate = true\n";
+        old.append(note).append("# ").append(CSCLanguage.getTranslation(language, "legacy.config.lang")).append('\n');
+        old.append(lang).append("# ").append(CSCLanguage.getTranslation(language, "legacy.config.KillEntity2")).append('\n');
+        old.append(entity).append("# ").append(CSCLanguage.getTranslation(language, "legacy.config.whitelistEntity3")).append('\n');
+        old.append(list).append("# ").append(CSCLanguage.getTranslation(language, "previous.config.online.enableAutoUpdate1")).append('\n');
+        old.append(auto);
+        Files.write(file, old.toString().getBytes(StandardCharsets.UTF_8));
+        SimpleTomlEditor editor = new SimpleTomlEditor(file.toString());
+        editor.ConfigValue_IO("Language", "en_us");
+        editor.ConfigValue_IO("core.KillEntity", true);
+        editor.ConfigValue_IO("core.whitelistEntity", new String[0]);
+        editor.ConfigValue_IO("online.enableAutoUpdate", false);
+        editor.finishRegistration();
+        String expected = "# " + CSCLanguage.getTranslation(language, "config.explain1") + "\n" + note
+                + "# " + CSCLanguage.getTranslation(language, "config.lang") + "\n" + lang + entity + list
+                + "# " + CSCLanguage.getTranslation(language, "config.online.enableAutoUpdate1") + "\n" + auto;
+        for (int i = 0; i < 2; i++) {
+            String actual = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+            if (!expected.equals(actual)) throw new AssertionError(language + "\n" + actual);
+            editor.reload();
+        }
     }
 
     private static void checkEntityHelp(String language) throws Exception {

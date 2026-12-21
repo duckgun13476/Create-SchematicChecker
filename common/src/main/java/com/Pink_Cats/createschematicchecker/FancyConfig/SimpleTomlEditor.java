@@ -66,6 +66,10 @@ public final class SimpleTomlEditor {
         boolean upgrading = defaults.containsKey("ConfigVersion")
                 && !Objects.equals(defaults.get("ConfigVersion"), doc.value("ConfigVersion", ""));
         doc.refreshHelp("ConfigVersion", "config.ConfigVersion");
+        doc.refreshHelp("Language", "config.explain1", "config.lang");
+        for (int i = 2; i <= 10; i++) doc.removeHelp("Language", "config.explain" + i);
+        doc.removeHelp("core.KillEntity", "config.KillEntity2", "config.KillEntity3");
+        doc.removeHelp("core.whitelistEntity", "config.whitelistEntity2", "config.whitelistEntity3");
         doc.refreshHelp("core.Enable", "config.EnableOrNot");
         doc.refreshHelp("core.ShowWhitelistModeNotice", "config.ShowWhitelistModeNotice");
         doc.refreshHelp("core.BanTag", "config.BanTag");
@@ -288,15 +292,30 @@ public final class SimpleTomlEditor {
 
         // Only exact CSC text attached to the corresponding key is owned by the mod.
         private int findHelp(int first, String text) {
-            if (text == null) return -1;
+            if (text == null || text.trim().isEmpty()) return -1;
+            text = text.trim();
             for (int i = first - 1; i >= 0; i--) {
                 String line = lines.get(i);
-                if (line == null || !line.trim().startsWith("#")) break;
+                if (line == null) continue;
+                if (!line.trim().startsWith("#")) break;
                 String content = line.trim().substring(1).trim();
                 if (content.equals(text)) return i;
                 if (content.equals(ConfigRegister.CommitBreak) || KEY.matcher(content).matches()) break;
             }
             return -1;
+        }
+
+        void removeHelp(String key, String... messages) {
+            Integer first = starts.get(key);
+            if (first == null) return;
+            for (String message : messages) {
+                for (String language : LANGUAGES) {
+                    int index = findHelp(first, CSCLanguage.getTranslation(language, "legacy." + message));
+                    if (index < 0) continue;
+                    lines.set(index, null);
+                    break;
+                }
+            }
         }
 
         void refreshHelp(String key, String... messages) {
@@ -308,6 +327,10 @@ public final class SimpleTomlEditor {
         private void refreshHelpLine(int first, String message) {
             for (String language : LANGUAGES) {
                 int index = findHelp(first, CSCLanguage.getTranslation(language, "legacy." + message));
+                if (index < 0 && message.startsWith("config.online.enableAutoUpdate"))
+                    index = findHelp(first, CSCLanguage.getTranslation(language, "retired." + message));
+                if (index < 0 && message.equals("config.online.enableAutoUpdate1"))
+                    index = findHelp(first, CSCLanguage.getTranslation(language, "previous." + message));
                 if (index < 0) continue;
                 String updated = CSCLanguage.getTranslation(language, message);
                 String line = lines.get(index);

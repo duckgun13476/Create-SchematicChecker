@@ -1,19 +1,12 @@
 package com.Pink_Cats.createschematicchecker.online;
 
-import com.Pink_Cats.createschematicchecker.lang.Message;
 import org.jetbrains.annotations.NotNull;
 
 import javax.net.ssl.*;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.*;
-
-import static com.Pink_Cats.createschematicchecker.FancyConfig.FileIO.createIfNotExists;
-import static com.Pink_Cats.createschematicchecker.lang.CSCLanguage.translateDirect;
-import static com.Pink_Cats.createschematicchecker.network.rule_io.RuleFixer;
 
 public class VersionChecker {
 
@@ -157,149 +150,6 @@ public class VersionChecker {
     }
 
 
-    // 下载 JSON 文件
-    private static void downloadFile(String baseUrl, String version, String savePath) throws IOException {
-        String fileUrl = baseUrl + "?version=" + URLEncoder.encode(version, StandardCharsets.UTF_8);
-        URL url = URI.create(fileUrl).toURL();
-        HttpsURLConnection conn = (HttpsURLConnection) url.openConnection();
-        conn.setRequestMethod("GET");
-
-        try (InputStream in = conn.getInputStream();
-             FileOutputStream out = new FileOutputStream(savePath)) {
-            byte[] buffer = new byte[4096];
-            int bytesRead;
-            while ((bytesRead = in.read(buffer)) != -1) {
-                out.write(buffer, 0, bytesRead);
-            }
-        } catch (Exception ignored) {
-
-        }
-
-    }
-
-    // 将版本字符串转换为 Date
-    private static Date parseVersionDate(String version) {
-        try {
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy_MM_dd_HH_mm_ss");
-            return sdf.parse(version);
-
-        } catch (ParseException e) {
-            Message.FE("Date Parse error: " + e.getMessage());
-            return new  Date();
-        }
-    }
-
-
-
-    public static Date getLocalVersion(String path) {
-        File directory = new File(path);
-        List<File> jsonFiles = new ArrayList<>();
-
-        // 收集所有JSON文件
-        if (directory.exists() && directory.isDirectory()) {
-            File[] files = directory.listFiles();
-            if (files != null) {
-                for (File file : files) {
-                    if (file.isFile() && file.getName().endsWith(".json")) {
-                        jsonFiles.add(file);
-                    }
-                }
-            }
-        } else {
-            Message.FE("指定路径不存在或不是目录: " + path);
-        }
-
-        // 如果有超过2个文件，只保留最新的2个，删除其余
-        if (jsonFiles.size() > 2) {
-            // 按最后修改时间排序（最新的在前）
-            jsonFiles.sort((f1, f2) -> {
-                // 注意：这里用f2.compareTo(f1)实现降序排序
-                return Long.compare(f2.lastModified(), f1.lastModified());
-            });
-
-            // 删除从第4个开始的所有文件
-            for (int i = 2; i < jsonFiles.size(); i++) {
-                File fileToDelete = jsonFiles.get(i);
-                if (fileToDelete.delete()) {
-                    // 可以添加日志：文件已删除
-                }
-            }
-
-            // 只保留前3个最新的文件
-            jsonFiles = jsonFiles.subList(0, 2);
-        }
-
-        // 确定最新版本日期
-        if (jsonFiles.isEmpty()) {
-            return parseVersionDate("2010_10_10_10_10_10");
-        } else {
-            Date versionDate = null;
-            for (File jsonFile : jsonFiles) {
-                Date itemDate = parseVersionDate(
-                        jsonFile.getName().replaceAll("rule_(.*)\\.json", "$1")
-                );
-                if (versionDate == null || itemDate.after(versionDate)) {
-                    versionDate = itemDate;
-                }
-            }
-            return versionDate;
-        }
-    }
-
-    public static String getLatestLocalRulePath(String path) {
-        File directory = new File(path);
-        if (!directory.exists() || !directory.isDirectory()) {
-            return null;
-        }
-
-        File[] files = directory.listFiles((dir, name) -> name.matches("rule_.*\\.json"));
-        if (files == null || files.length == 0) {
-            return null;
-        }
-
-        File latest = null;
-        Date latestDate = null;
-        for (File file : files) {
-            Date itemDate = parseVersionDate(file.getName().replaceAll("rule_(.*)\\.json", "$1"));
-            if (latestDate == null || itemDate.after(latestDate)) {
-                latestDate = itemDate;
-                latest = file;
-            }
-        }
-
-        return latest == null ? null : latest.getPath();
-    }
-
-    public static String UpdateMainThread(){
-        String BaseOnlinePath = "config/CSC/online";
-        createIfNotExists(BaseOnlinePath);
-
-        String versionUrl = "https://mc.aisaveworld.tech:8144/Version"; // Flask 的 POST 接口
-        String fileBaseUrl = "https://mc.aisaveworld.tech:8144/GetLatestRule"; // Flask 的 GET 接口
-
-        try {
-            disableSSLVerification();
-            String serverVersion = fetchServerVersion(versionUrl);
-            Date serverDate = parseVersionDate(serverVersion);
-            Date localDate = getLocalVersion(BaseOnlinePath);
-            String path = BaseOnlinePath+"/rule_"+serverVersion+".json";
-            if (localDate.before(serverDate)) {
-                Message.FM(translateDirect("csc.update.start"));
-                downloadFile(fileBaseUrl, serverVersion, path);
-                Message.FM(translateDirect("csc.update.success"));
-
-
-            }
-            RuleFixer(path);
-
-            return path;
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return getLatestLocalRulePath(BaseOnlinePath);
-    }
-
     public static String debugFetchServerVersion() throws IOException {
         disableSSLVerification();
         return fetchServerVersion("https://mc.aisaveworld.tech:8144/Version");
@@ -308,12 +158,6 @@ public class VersionChecker {
     public static String debugFetchServerFeedback() throws Exception {
         return fetchDataByGet("https://mc.aisaveworld.tech:8144/server_feedback");
     }
-
-    public static String debugSyncRules() {
-        return UpdateMainThread();
-    }
-
-
 
     public static void main(String[] args) throws Exception {
         //String LOCAL_NBT_FILE_PATH = "uploaded/battery.nbt";

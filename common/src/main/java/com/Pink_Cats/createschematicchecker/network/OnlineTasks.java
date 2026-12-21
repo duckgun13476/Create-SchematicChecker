@@ -15,7 +15,6 @@ import static com.Pink_Cats.createschematicchecker.online.NbtFileUploader.AutoUp
 import static com.Pink_Cats.createschematicchecker.online.ReportQueue.flushPendingReports;
 import static com.Pink_Cats.createschematicchecker.online.ReportQueue.hasPendingReports;
 import static com.Pink_Cats.createschematicchecker.online.SimpleHeartbeatPusher.HeartBeatTask;
-import static com.Pink_Cats.createschematicchecker.online.VersionChecker.UpdateMainThread;
 
 public class OnlineTasks {
 
@@ -48,10 +47,7 @@ public class OnlineTasks {
     }
 
     public static void readDataAsync() {
-        submit(() -> {
-            UpdateMainThread();
-            HeartBeatTask();
-        });
+        submit(() -> HeartBeatTask());
     }
 
     public static void reportProblem(String filepath) {

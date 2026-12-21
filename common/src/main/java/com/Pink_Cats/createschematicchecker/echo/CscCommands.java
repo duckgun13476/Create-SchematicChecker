@@ -45,9 +45,9 @@ public class CscCommands {
                         .then(registrar.literal("OperateMatchRuleAll")
                                 .executes(sender -> CscCommandActions.outputPara(sender, Operate_match_rule)))
                         .then(registrar.literal("OperateMatchRule")
-                                .executes(sender -> CscCommandActions.mergeRuleOutput(sender, Operate_modify_rule_online, Operate_modify_rule_manual)))
+                                .executes(sender -> CscCommandActions.outputPara(sender, Operate_modify_rule_manual)))
                         .then(registrar.literal("IdMatchRule")
-                                .executes(sender -> CscCommandActions.mergeRuleOutput(sender, ID_modify_rule_manual, ID_modify_rule_online))))
+                                .executes(sender -> CscCommandActions.outputPara(sender, ID_modify_rule_manual))))
                 .then(registrar.literal("online")
                         .then(registrar.literal("test")
                                 .executes(sender -> CscCommandActions.onlineTest(sender, "all"))
@@ -55,8 +55,6 @@ public class CscCommands {
                                         .executes(sender -> CscCommandActions.onlineTest(sender, "heartbeat")))
                                 .then(registrar.literal("version")
                                         .executes(sender -> CscCommandActions.onlineTest(sender, "version")))
-                                .then(registrar.literal("rules")
-                                        .executes(sender -> CscCommandActions.onlineTest(sender, "rules")))
                                 .then(registrar.literal("feedback")
                                         .executes(sender -> CscCommandActions.onlineTest(sender, "feedback")))));
 

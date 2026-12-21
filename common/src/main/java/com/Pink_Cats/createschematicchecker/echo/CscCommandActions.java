@@ -13,7 +13,6 @@ import java.util.List;
 
 import static com.Pink_Cats.createschematicchecker.FancyConfig.ConfigRegister.*;
 import static com.Pink_Cats.createschematicchecker.lang.CSCLanguage.translateDirect;
-import static com.Pink_Cats.createschematicchecker.network.SimpleJsonParser.merge;
 
 public class CscCommandActions {
 
@@ -84,19 +83,7 @@ public class CscCommandActions {
         send(sender, translateDirect("console.csc.list3"), CommandColor.GREEN);
         send(sender, translateDirect("console.csc.list4"), CommandColor.GREEN);
         send(sender, translateDirect("console.csc.list5"), CommandColor.GREEN);
-        send(sender, translateDirect("console.csc.list6"), CommandColor.GREEN);
         send(sender, translateDirect("console.csc.liner"), CommandColor.GOLD);
-        return SINGLE_SUCCESS;
-    }
-
-    public static int mergeRuleOutput(CommandSender sender, String[][] idModifyRuleManual, String[][] idModifyRuleOnline) {
-        try {
-            for (String[] idRule : merge(idModifyRuleManual, idModifyRuleOnline)) {
-                send(sender, Arrays.toString(idRule), CommandColor.GREEN);
-            }
-        } catch (Exception ex) {
-            Message.FE(translateDirect("console.error") + ex.getMessage());
-        }
         return SINGLE_SUCCESS;
     }
 
@@ -226,12 +213,6 @@ public class CscCommandActions {
             if (mode.equals("version") || mode.equals("all")) {
                 String version = VersionChecker.debugFetchServerVersion();
                 sendTestMessage(sender, CommandColor.GREEN, "[version] serverVersion=" + version);
-            }
-
-            if (mode.equals("rules") || mode.equals("all")) {
-                String rulePath = VersionChecker.debugSyncRules();
-                sendTestMessage(sender, rulePath == null ? CommandColor.RED : CommandColor.GREEN,
-                        "[rules] localPath=" + rulePath);
             }
 
             if (mode.equals("feedback") || mode.equals("all")) {
