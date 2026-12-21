@@ -29,8 +29,46 @@ public final class TomlEditorArrayTest {
         }
         migrateAndReload();
         sameVersionDoesNotRetire();
-        for (String lang : Arrays.asList("en_us", "zh_cn", "zh_tw", "ja_jp")) checkHelp(lang);
+        for (String lang : Arrays.asList("en_us", "zh_cn", "zh_tw", "ja_jp")) {
+            checkHelp(lang);
+            checkEntityHelp(lang);
+        }
         System.out.println("TOML_EDITOR_ARRAY_TEST_PASS");
+    }
+
+    private static void checkEntityHelp(String language) throws Exception {
+        Path file = Files.createTempDirectory("csc-entity-help-").resolve("config.toml");
+        String[] keys = {"config.BanEntity", "config.BanEntity2", "config.whitelistEntity"};
+        String original = "ConfigVersion = \"same\"\n[core]\n"
+                + "# " + CSCLanguage.getTranslation(language, "legacy." + keys[0]) + "\n"
+                + "# " + CSCLanguage.getTranslation(language, "legacy." + keys[1]) + "\n"
+                + "# personal note\nBanEntity = [\"minecraft:pig\"]\n"
+                + "# " + CSCLanguage.getTranslation(language, "legacy." + keys[2]) + "\n"
+                + "whitelistEntity = [\"minecraft:cow\"]\n";
+        Files.write(file, original.getBytes(StandardCharsets.UTF_8));
+        SimpleTomlEditor editor = new SimpleTomlEditor(file.toString());
+        editor.ConfigValue_IO("ConfigVersion", "same");
+        editor.ConfigValue_IO("core.BanEntity", new String[0]);
+        editor.ConfigValue_IO("core.whitelistEntity", new String[0]);
+        editor.finishRegistration();
+        String result = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+        for (String key : keys) {
+            if (!result.contains("# " + CSCLanguage.getTranslation(language, key)))
+                throw new AssertionError("Help not updated: " + language + " " + key + "\n" + result);
+        }
+        if (!result.contains("# personal note\nBanEntity = [\"minecraft:pig\"]")
+                || !result.contains("whitelistEntity = [\"minecraft:cow\"]"))
+            throw new AssertionError("Values or personal note changed: " + result);
+        editor.reload();
+        if (!result.equals(new String(Files.readAllBytes(file), StandardCharsets.UTF_8)))
+            throw new AssertionError("Non-idempotent entity help: " + language);
+
+        String custom = "# " + CSCLanguage.getTranslation(language, "legacy." + keys[2]) + " (edited)";
+        String withCustom = result.replace("# " + CSCLanguage.getTranslation(language, keys[2]), custom);
+        Files.write(file, withCustom.getBytes(StandardCharsets.UTF_8));
+        editor.reload();
+        if (!new String(Files.readAllBytes(file), StandardCharsets.UTF_8).contains(custom))
+            throw new AssertionError("Edited comment changed: " + language);
     }
 
     private static void sameVersionDoesNotRetire() throws Exception {
@@ -60,17 +98,24 @@ public final class TomlEditorArrayTest {
                 + "#DelayTime=12\n# DelayTime = example\n[function]\n# DelayTime = 7\n"
                 + "# " + CSCLanguage.getTranslation(language, "legacy.config.maxConveyorCheatDistanceLimit")
                 + "\n# limit note\nmaxConveyorCheatDistanceLimit = 10\n"
+                + "# " + CSCLanguage.getTranslation(language, "legacy.config.maxConveyorCheatLimit") + "\n"
+                + "# " + CSCLanguage.getTranslation(language, "legacy.config.maxConveyorCheatLimit2") + "\n"
+                + "maxConveyorCheatLimit = 3\n"
                 + "# validateFilterScreenPacket = false\n  #blockRadialWrenchMenuPacket=true\n";
         Files.write(file, original.getBytes(StandardCharsets.UTF_8));
         SimpleTomlEditor editor = new SimpleTomlEditor(file.toString());
         editor.ConfigValue_IO("ConfigVersion", "new");
         editor.ConfigValue_IO("core.Enable", true);
         editor.ConfigValue_IO("function.maxConveyorCheatDistanceLimit", 50);
+        editor.ConfigValue_IO("function.maxConveyorCheatLimit", 10);
         editor.ConfigValue_IO("function.validateFilterScreenPacket", true);
         editor.finishRegistration();
         String result = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
         if (!result.startsWith("# " + version + "\n# custom version")
                 || !result.contains("# " + distance + "\n# limit note")
+                || !result.contains("# " + CSCLanguage.getTranslation(language, "config.maxConveyorCheatLimit")
+                        + "\n# " + CSCLanguage.getTranslation(language, "config.maxConveyorCheatLimit2")
+                        + "\nmaxConveyorCheatLimit = 3\n")
                 || !result.contains("# owner\n# " + timeout + "\n# custom timeout\n\t#\tDelayTime=25 # saved\n#DelayTime=12")
                 || !result.contains("# DelayTime = example")
                 || !result.contains("# DelayTime = 7\n")

@@ -5,7 +5,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 import static com.Pink_Cats.createschematicchecker.FancyConfig.ConfigRegister.*;
 import static com.Pink_Cats.createschematicchecker.lang.CSCLanguage.csc_version;
@@ -44,19 +43,15 @@ public class SimpleHeartbeatPusher {
         try {
             String jsonData = buildHeartbeatPayload();
             String Return = OnlineHandler("heartbeat", jsonData);
-            Map<String,String> Data = parseJsonToMap(Return);
-            if (!Objects.equals(Data.get("version"), csc_version)){
-
-                if (update_info){
-                    Message.FM(translateDirect("config.online.UpdateInfo"));
-
-                }
-
+            if (!update_info) return;
+            Map<String, String> data = parseJsonToMap(Return);
+            String version = data.get("version");
+            if (version != null && !version.isBlank() && !"null".equals(version) && !version.equals(csc_version)) {
+                Message.FM(String.format(translateDirect("check.Update.VersionDifference"), csc_version, version));
             }
-            if (update_info){
-                Message.FM(
-                        translateDirect("check.Update.Info1")+Data.get("all_server")+
-                                translateDirect("check.Update.Info2") +Data.get("all_schematic"));
+            if (data.containsKey("all_server") && data.containsKey("all_schematic")) {
+                Message.FM(translateDirect("check.Update.Info1") + data.get("all_server")
+                        + translateDirect("check.Update.Info2") + data.get("all_schematic"));
             }
 
 

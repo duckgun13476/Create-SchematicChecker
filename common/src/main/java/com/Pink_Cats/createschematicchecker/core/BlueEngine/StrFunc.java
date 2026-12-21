@@ -17,15 +17,10 @@ import static com.Pink_Cats.createschematicchecker.core.BlueEngine.NbtInterFace.
 public class StrFunc {
 
 
+    private static final DateTimeFormatter FILE_TIME = DateTimeFormatter.ofPattern("yyyy_MM_dd_HH_mm_ss_SSS");
+
     public static String getCurrentDateTime() {
-        // 鑾峰彇褰撳墠鏃堕棿
-        LocalDateTime now = LocalDateTime.now();
-
-        // 瀹氫箟鏍煎紡锛歽yyy_MMdd_HH_mm
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy_MM_dd_HH_mm");
-
-        // 鏍煎紡鍖栧苟杩斿洖
-        return now.format(formatter);
+        return LocalDateTime.now().format(FILE_TIME);
     }
 
 

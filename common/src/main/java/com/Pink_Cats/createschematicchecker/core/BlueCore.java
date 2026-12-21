@@ -11,6 +11,9 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
@@ -57,12 +60,7 @@ public class BlueCore {
                     + ", blueprintSegment=" + Blueprint
                     + ", slashCount=" + blueprintId.chars().filter(ch -> ch == '/').count());
             //SchematicOutput(nbt_data);
-            if (enable_backup)
-            {
-                Message.diag("[Diag][BlueCore][BACKUP] outputDir=config/CSC/backup/" + User + "/"
-                        + ", outputFile=" + getCurrentDateTime() + Blueprint);
-                CompoundTag_to_Path(nbt_data, "config/CSC/backup/"+User+"/",getCurrentDateTime()+Blueprint);
-            }
+            if (enable_backup) backup(nbt_data, User, Blueprint);
 
             Map<String,Object> result = scanCompound(nbt_data, CheatLog);
             boolean CannotCheck = S_bool(result.get("CannotCheck"));
@@ -155,6 +153,19 @@ public class BlueCore {
             }
         }
         return false;
+    }
+
+    public void backup(CompoundTag data, String user, String blueprint) throws IOException {
+        Path directory = Paths.get("config", "CSC", "backup", user);
+        Files.createDirectories(directory);
+        Path file = Files.createTempFile(directory, getCurrentDateTime() + "_", "_" + blueprint);
+        Message.diag("[Diag][BlueCore][BACKUP] outputDir=" + directory + ", outputFile=" + file.getFileName());
+        try (OutputStream output = Files.newOutputStream(file)) {
+            Nbt.writeCompressed(data, output);
+        } catch (IOException failure) {
+            Files.deleteIfExists(file);
+            throw failure;
+        }
     }
 
     private void reportSample(CompoundTag nbtData, String user, String blueprint, String classification) throws IOException {

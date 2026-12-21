@@ -92,19 +92,19 @@ Important options:
 | `core.KillEntity` | Removes entities from schematics to prevent entity-based exploits. |
 | `core.WhiteListModEnable` | Allows only listed mod IDs to keep NBT. Recommended for public servers. |
 | `debug.EnableBackup` | Saves uploaded schematics for later auditing. Recommended. |
-| `online.enableAutoUpdate` | Allows CSC to fetch cloud rule updates. Disabled by default. |
+| `online.enableAutoUpdate` | Fetches rules at startup and reload. Periodic checks also send the installation UUID, runtime and scan counts. Off by default. |
+| `online.UpdateInfo` | Shows version differences and cloud statistics from periodic heartbeats. Only controls messages. |
 | `online.enableManualConfig` | Enables custom rules from `config/CSC/user_rule.json`. |
-| `online.report` | Uploads samples classified as `CannotCheck`, `Problem`, or `Cheat` to improve CSC detection rules. Enabled by default; set to `false` to opt out. Normal schematics are not uploaded. |
+| `online.report` | Sends schematic samples independently of rule updates. On by default. |
 
 ### Abnormal schematic sample reports
 
-CSC sends only schematics that its local scanner classifies as `CannotCheck`,
-`Problem`, or `Cheat` when `online.report=true` (the default). These samples are
-used to improve CSC detection rules. Set `online.report=false` and run `/csc
-reload` to stop automatic sample reporting; normal schematics are never
-reported. If the report API is temporarily unavailable, samples are retained in
-`config/CSC/report-queue/` and retried later; this never blocks blueprint
-scanning.
+When reporting is enabled, CSC sends samples classified as `CannotCheck`,
+`Problem` or `Cheat`, plus schematics modified by the mod whitelist filter.
+These samples help improve detection rules. Set `online.report=false` and run
+`/csc reload` to stop sending new samples. An upload already in progress can
+finish. Unsent files remain in `config/CSC/report-queue/` and may be retried
+after reporting is enabled again, on server startup or when a new sample arrives.
 
 Manual custom rule file:
 

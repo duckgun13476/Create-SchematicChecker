@@ -90,17 +90,18 @@ config/CSC/config.toml
 | `core.KillEntity` | 清理蓝图内实体，防止实体相关复制漏洞。 |
 | `core.WhiteListModEnable` | 仅允许白名单 mod 保留 NBT，推荐公益服开启。 |
 | `debug.EnableBackup` | 备份上传蓝图，便于后续审计，推荐开启。 |
-| `online.enableAutoUpdate` | 允许 CSC 获取云端规则更新，默认关闭。 |
+| `online.enableAutoUpdate` | 启动和重载时获取云端规则。定期检查更新时还会发送安装 UUID、运行时间和蓝图检查统计。默认关闭。 |
+| `online.UpdateInfo` | 显示定期心跳返回的版本差异和云端统计。关闭提示不会停止联网。 |
 | `online.enableManualConfig` | 启用 `config/CSC/user_rule.json` 中的本地规则。 |
-| `online.report` | 上报被判定为 `CannotCheck`、`Problem` 或 `Cheat` 的蓝图样本，用于改进 CSC 检测规则。默认开启；设为 `false` 可关闭。正常蓝图不会上传。 |
+| `online.report` | 独立控制蓝图样本上报，默认开启。关闭规则更新不会关闭样本上报。 |
 
 ### 异常蓝图样本上报
 
-当 `online.report=true`（默认值）时，CSC 只会将本地扫描器判定为
-`CannotCheck`、`Problem` 或 `Cheat` 的蓝图作为样本上报，用于改进 CSC
-检测规则。将 `online.report=false` 后执行 `/csc reload`，即可停止自动上报；
-正常蓝图不会被上报。上报 API 暂时不可用时，样本会保留在
-`config/CSC/report-queue/` 并在之后重试，且不会阻塞蓝图扫描。
+开启上报时，CSC 会上报判定为 `CannotCheck`、`Problem` 或 `Cheat` 的蓝图，
+以及被模组白名单过滤修改的蓝图，用于改进检测规则。
+将 `online.report=false` 后执行 `/csc reload`，即可停止发送后续样本。
+已经开始的上传可能完成。未发送的样本保留在 `config/CSC/report-queue/`，
+重新开启上报后，服务端启动或有新样本入队时会重试。
 
 本地自定义规则：
 

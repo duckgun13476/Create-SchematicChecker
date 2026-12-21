@@ -234,8 +234,9 @@ public class ConfigRegister {
             .comment("config.maxBeltCheatLimit2");
 
 
+    private static final int DEFAULT_CONVEYOR_DISTANCE = 50;
     public static ConfigValue.ConfigInt MAX_CONVEYOR_CHEAT_DISTANCE_LIMIT = ConfigBuild
-            .define("function.maxConveyorCheatDistanceLimit", 50)
+            .define("function.maxConveyorCheatDistanceLimit", DEFAULT_CONVEYOR_DISTANCE)
             .comment(CommitBreak)
             .comment("config.maxConveyorCheatDistanceLimit")
             .comment("config.maxConveyorCheatDistanceLimit2");
@@ -324,15 +325,15 @@ public class ConfigRegister {
     public static boolean enable_auto_config_update = ENABLE_AUTO_UPDATE.getDefaultValue();
     public static boolean enable_manual_config = ENABLE_MANUAL_CONFIG.getDefaultValue();
     public static int maxBeltCheatLimit = Math.max(0, MAX_BELT_CHEAT_LIMIT.getDefaultValue());
-    public static int maxConveyorCheatLimit =   MAX_CONVEYOR_CHEAT_LIMIT.getDefaultValue();
-    public static int maxConveyorCheatDistanceLimit = MAX_CONVEYOR_CHEAT_DISTANCE_LIMIT.getDefaultValue();
+    public static int maxConveyorCheatLimit = Math.max(0, MAX_CONVEYOR_CHEAT_LIMIT.getDefaultValue());
+    public static int maxConveyorCheatDistanceLimit = configuredConveyorDistance();
     // Injected from Create when the loader/version exposes this server setting.
     // A negative value means that this Create version has no chain-conveyor limit.
     public static int create_chain_conveyor_length = -1;
     public static boolean DebugCheatFind = DEBUG_CHEAT_FIND.getDefaultValue();
     public static boolean update_info = UPDATE_INFO.getDefaultValue();
     public static boolean enable_debug = ENABLE_DEBUG.getDefaultValue();
-    public static boolean report_schematic = REPORT_SCHEMATIC.getDefaultValue();
+    public static volatile boolean report_schematic = REPORT_SCHEMATIC.getDefaultValue();
     public static String report_endpoint = REPORT_ENDPOINT.getDefaultValue();
     public static String report_token = REPORT_TOKEN.getDefaultValue();
     public static int max_conveyor_degree = Math.max(0, MAX_CONVEYOR_DEGREE.getDefaultValue());
@@ -366,6 +367,11 @@ public class ConfigRegister {
     public static int  ProblemCount;
     public static int CheatCount;
     public static String CreateVersion = "0.5";
+
+    private static int configuredConveyorDistance() {
+        int distance = MAX_CONVEYOR_CHEAT_DISTANCE_LIMIT.getDefaultValue();
+        return distance < 3 ? DEFAULT_CONVEYOR_DISTANCE : distance;
+    }
 
     public static int effectiveChainConveyorDistanceLimit() {
         return create_chain_conveyor_length >= 0
@@ -405,8 +411,8 @@ public class ConfigRegister {
         enable_debug = ENABLE_DEBUG.getDefaultValue();
         update_info = UPDATE_INFO.getDefaultValue();
         DebugCheatFind = DEBUG_CHEAT_FIND.getDefaultValue();
-        maxConveyorCheatDistanceLimit = MAX_CONVEYOR_CHEAT_DISTANCE_LIMIT.getDefaultValue();
-        maxConveyorCheatLimit = MAX_CONVEYOR_CHEAT_LIMIT.getDefaultValue();
+        maxConveyorCheatDistanceLimit = configuredConveyorDistance();
+        maxConveyorCheatLimit = Math.max(0, MAX_CONVEYOR_CHEAT_LIMIT.getDefaultValue());
         maxBeltCheatLimit = Math.max(0, MAX_BELT_CHEAT_LIMIT.getDefaultValue());
         language = LANGUAGE.getDefaultValue();
         DefineLanguage = language;
@@ -428,9 +434,9 @@ public class ConfigRegister {
         enable_backup = ENABLE_SCHEMATIC_BACKUP.getDefaultValue();
         enable_auto_config_update = ENABLE_AUTO_UPDATE.getDefaultValue();
         enable_manual_config = ENABLE_MANUAL_CONFIG.getDefaultValue();
-        report_schematic =  REPORT_SCHEMATIC.getDefaultValue();
         report_endpoint = REPORT_ENDPOINT.getDefaultValue();
         report_token = REPORT_TOKEN.getDefaultValue();
+        report_schematic = REPORT_SCHEMATIC.getDefaultValue();
 
         max_conveyor_degree = Math.max(0, MAX_CONVEYOR_DEGREE.getDefaultValue());
 

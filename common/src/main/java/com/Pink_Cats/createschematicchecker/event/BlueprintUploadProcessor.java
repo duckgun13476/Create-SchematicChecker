@@ -16,7 +16,6 @@ import java.util.function.Consumer;
 import static com.Pink_Cats.createschematicchecker.FancyConfig.ConfigRegister.*;
 import static com.Pink_Cats.createschematicchecker.core.BlueEngine.NbtInterFace.S_bool;
 import static com.Pink_Cats.createschematicchecker.core.BlueEngine.NbtInterFace.S_int;
-import static com.Pink_Cats.createschematicchecker.core.BlueEngine.StrFunc.getCurrentDateTime;
 import static com.Pink_Cats.createschematicchecker.event.TempOffTicker.CheckSchematic;
 import static com.Pink_Cats.createschematicchecker.lang.CSCLanguage.translateDirect;
 
@@ -137,7 +136,7 @@ public class BlueprintUploadProcessor {
                 + ", slashCount=" + id.chars().filter(ch -> ch == '/').count());
 
         if (enable_backup) {
-            checker.CompoundTag_to_Path(nbtData, "config/CSC/backup/" + user + "/", getCurrentDateTime() + blueprint);
+            checker.backup(nbtData, user, blueprint);
         }
         checker.CompoundTag_to_Path(nbtData, defaultPath + user + "/", blueprint);
 

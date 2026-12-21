@@ -66,7 +66,22 @@ public final class SimpleTomlEditor {
         boolean upgrading = defaults.containsKey("ConfigVersion")
                 && !Objects.equals(defaults.get("ConfigVersion"), doc.value("ConfigVersion", ""));
         doc.refreshHelp("ConfigVersion", "config.ConfigVersion");
-        doc.refreshHelp("function.maxConveyorCheatDistanceLimit", "config.maxConveyorCheatDistanceLimit");
+        doc.refreshHelp("core.Enable", "config.EnableOrNot");
+        doc.refreshHelp("core.ShowWhitelistModeNotice", "config.ShowWhitelistModeNotice");
+        doc.refreshHelp("core.BanTag", "config.BanTag");
+        doc.refreshHelp("core.BanEntity", "config.BanEntity", "config.BanEntity2");
+        doc.refreshHelp("core.whitelistEntity", "config.whitelistEntity");
+        doc.refreshHelp("debug.DebugTotalBlock", "config.DebugTotalBlock");
+        doc.refreshHelp("function.checkBelt", "config.checkBelt", "config.checkBelt2");
+        doc.refreshHelp("function.TryRemoveBeltNotKill", "config.TryRemoveBeltNotKill", "config.TryRemoveBeltNotKill2");
+        doc.refreshHelp("function.maxBeltCheatLimit", "config.maxBeltCheatLimit", "config.maxBeltCheatLimit2");
+        doc.refreshHelp("function.maxConveyorCheatDistanceLimit", "config.maxConveyorCheatDistanceLimit",
+                "config.maxConveyorCheatDistanceLimit2");
+        doc.refreshHelp("function.maxConveyorCheatLimit", "config.maxConveyorCheatLimit", "config.maxConveyorCheatLimit2");
+        doc.refreshHelp("function.maxConveyorAllowDegree", "config.maxConveyorAllowDegree");
+        doc.refreshHelp("online.enableAutoUpdate", "config.online.enableAutoUpdate1", "config.online.enableAutoUpdate2",
+                "config.online.enableAutoUpdate3", "config.online.enableAutoUpdate4", "config.online.enableAutoUpdate5");
+        doc.refreshHelp("online.UpdateInfo", "config.online.UpdateInfo");
         for (String key : doc.raw.keySet()) {
             if (!defaults.containsKey(key)) {
                 if (upgrading) doc.retire(doc.starts.get(key), doc.ends.get(key));
@@ -284,9 +299,13 @@ public final class SimpleTomlEditor {
             return -1;
         }
 
-        void refreshHelp(String key, String message) {
+        void refreshHelp(String key, String... messages) {
             Integer first = starts.get(key);
             if (first == null) return;
+            for (String message : messages) refreshHelpLine(first, message);
+        }
+
+        private void refreshHelpLine(int first, String message) {
             for (String language : LANGUAGES) {
                 int index = findHelp(first, CSCLanguage.getTranslation(language, "legacy." + message));
                 if (index < 0) continue;

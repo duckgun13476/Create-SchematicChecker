@@ -1,5 +1,6 @@
 package com.Pink_Cats.createschematicchecker.online;
 
+import com.Pink_Cats.createschematicchecker.FancyConfig.ConfigRegister;
 import com.Pink_Cats.createschematicchecker.lang.Message;
 
 import java.io.File;
@@ -60,6 +61,7 @@ public final class ReportQueue {
         synchronized (LOCK) {
             try {
                 for (Path pendingFile : pendingFiles()) {
+                    if (!ConfigRegister.report_schematic) return false;
                     try {
                         NbtFileUploader.uploadNbtFile(pendingFile.toString());
                         Files.deleteIfExists(pendingFile);
