@@ -1,19 +1,9 @@
 ## 3.33.75-release
-1. Fix a Create 6 issue where the Schematicannon could print Copycats+ blocks without consuming their covering materials. This applies to both the Schematic Table and “Create and Upload Immediately”.
-2. Count shared coverings only once per block and preserve material costs already included by Create.
-3. Register the legacy Forge TorqueAPI locator only in packaged JARs.
-4. Apply the upload check switch independently of Copycats material costs.
-5. Back up the configuration before rewriting it. On upgrade, keep supported settings, add missing defaults, and move unsupported entries to the end of the file as comments.
-6. Preserve the mod ID whitelist mode during configuration upgrades and synchronize whitelist notices when configuration is reloaded.
-7. Clear displayed custom rules when manual configuration is disabled and reloaded.
-8. Register Create 6-specific options only on compatible builds.
-9. Retire online rule downloads and remove `/csc online test rules`. CSC ignores existing rule caches and leaves the files untouched. Built-in rules and local rules in `config/CSC/user_rule.json` still work.
-10. Keep `online.enableAutoUpdate` as the periodic heartbeat switch, off by default. Version checks and sample reporting remain available. `online.UpdateInfo` controls version and statistics messages.
-11. Stop sending queued samples after disabling `online.report` and running `/csc reload`. An upload already in progress may finish. Unsent samples remain queued.
-12. Prevent simultaneous backups of schematics with the same name from overwriting each other.
-13. Treat negative belt and chain conveyor count limits and negative conveyor angle limits as zero. Use Create's chain conveyor distance limit when available. Otherwise, CSC falls back to 50 blocks if its configured limit is below 3.
-14. Shorten configuration help in all four languages and remove two TACZ ammo box entries from new default ban lists. Existing lists are preserved.
-15. Forge 1.14.4 is no longer maintained or included in the default release builds.
+1. Fix missing and duplicate Copycats+ material costs in Create 6, even when upload checks are off.
+2. Back up configs before upgrades, preserve whitelist settings, and move obsolete options to the end as comments.
+3. Retire online rules. Built-in and local rules still work. `online.enableAutoUpdate` now controls heartbeats only.
+4. Pause queued uploads when `online.report` is disabled and reloaded. Prevent same-name backups from overwriting each other.
+5. Correct belt and chain conveyor limits. End support for Forge 1.14.4.
 
 
 ## 3.30.63-release
