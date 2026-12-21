@@ -7,8 +7,6 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
-import static com.Pink_Cats.createschematicchecker.online.VersionChecker.disableSSLVerification;
-
 public class OnlineInterface {
 
     private static final String _P_2323_ = "https://mc.aisaveworld.tech:8144/";
@@ -16,7 +14,6 @@ public class OnlineInterface {
 
     public static String OnlineHandler(String method, String data){
 
-        disableSSLVerification();
         String RequestUrl = _P_2323_ + method;
 
         if (method.equals("heartbeat")){

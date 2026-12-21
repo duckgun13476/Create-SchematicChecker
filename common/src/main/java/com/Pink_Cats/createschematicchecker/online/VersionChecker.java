@@ -2,7 +2,7 @@ package com.Pink_Cats.createschematicchecker.online;
 
 import org.jetbrains.annotations.NotNull;
 
-import javax.net.ssl.*;
+import javax.net.ssl.HttpsURLConnection;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
@@ -10,31 +10,7 @@ import java.util.*;
 
 public class VersionChecker {
 
-    public static void disableSSLVerification() {
-        try {
-            TrustManager[] trustAllCerts = new TrustManager[]{
-                    new X509TrustManager() {
-                        public java.security.cert.X509Certificate[] getAcceptedIssuers() { return null; }
-                        public void checkClientTrusted(java.security.cert.X509Certificate[] certs, String authType) {}
-                        public void checkServerTrusted(java.security.cert.X509Certificate[] certs, String authType) {}
-                    }
-            };
-
-            SSLContext sc = SSLContext.getInstance("TLS");
-            sc.init(null, trustAllCerts, new java.security.SecureRandom());
-            HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
-
-            HostnameVerifier allHostsValid = (hostname, session) -> true;
-            HttpsURLConnection.setDefaultHostnameVerifier(allHostsValid);
-        } catch (Exception ex) {
-
-        }
-
-    }
-
-
     private static String fetchDataByGet(String targetUrl) throws Exception {
-        disableSSLVerification();
         // 1. 初始化 HTTPS 连接
         HttpsURLConnection conn = getHttpsURLConnection(targetUrl);
 
@@ -151,7 +127,6 @@ public class VersionChecker {
 
 
     public static String debugFetchServerVersion() throws IOException {
-        disableSSLVerification();
         return fetchServerVersion("https://mc.aisaveworld.tech:8144/Version");
     }
 
