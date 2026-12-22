@@ -104,17 +104,16 @@ public class CheckBlueprint {
         }
 
         BlockEntity blockEntity = world.getBlockEntity(meta.pos);
-        if (!(blockEntity instanceof SchematicTableBlockEntity table)) {
+        SchematicTableBlockEntity table = blockEntity instanceof SchematicTableBlockEntity found ? found : null;
+        if (table == null) {
             Message.diag("[Diag][CheckBlueprint][APPLY] table missing for id=" + id + ", pos=" + meta.pos);
-            return;
-        }
-        if (table.isRemoved()) {
+        } else if (table.isRemoved()) {
             Message.diag("[Diag][CheckBlueprint][APPLY] table removed for id=" + id + ", pos=" + meta.pos);
-            return;
+            table = null;
         }
         if (pass) {
             Message.diag("[Diag][CheckBlueprint][APPLY] restoring slot1 for id=" + id + ", stack=" + pending);
-            if (table.inventory.getStackInSlot(1).isEmpty()) {
+            if (table != null && table.inventory.getStackInSlot(1).isEmpty()) {
                 table.inventory.setStackInSlot(1, pending);
             } else {
                 deliverFallback(player, world, meta.pos, pending);
@@ -133,7 +132,7 @@ public class CheckBlueprint {
         } else {
             refund = AllItems.EMPTY_SCHEMATIC.asStack();
         }
-        if (table.inventory.getStackInSlot(0).isEmpty()) {
+        if (table != null && table.inventory.getStackInSlot(0).isEmpty()) {
             table.inventory.setStackInSlot(0, refund);
         } else {
             deliverFallback(player, world, meta.pos, refund);
