@@ -7,10 +7,12 @@ import com.Pink_Cats.createschematicchecker.lang.Message;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.schematics.table.SchematicTableBlockEntity;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -89,8 +91,8 @@ public class CheckBlueprint {
                 + ", hasPending=" + (pending != null && !pending.isEmpty())
                 + ", hasPattern=" + hasPattern);
 
-        if (meta == null) {
-            Message.diag("[Diag][CheckBlueprint][APPLY] meta missing for id=" + id);
+        if (meta == null || pending == null || pending.isEmpty()) {
+            Message.diag("[Diag][CheckBlueprint][APPLY] meta/pending missing for id=" + id);
             PendingSchematicStore.drop(id);
             return;
         }
@@ -111,22 +113,39 @@ public class CheckBlueprint {
             return;
         }
         if (pass) {
-            if (pending != null && !pending.isEmpty()) {
-                Message.diag("[Diag][CheckBlueprint][APPLY] restoring slot1 for id=" + id + ", stack=" + pending);
+            Message.diag("[Diag][CheckBlueprint][APPLY] restoring slot1 for id=" + id + ", stack=" + pending);
+            if (table.inventory.getStackInSlot(1).isEmpty()) {
                 table.inventory.setStackInSlot(1, pending);
-                if (removedMalformedBeltCount > 0) {
-                    notifyRemovedBelts(player, removedMalformedBeltCount);
-                }
+            } else {
+                deliverFallback(player, world, meta.pos, pending);
+            }
+            if (removedMalformedBeltCount > 0) {
+                notifyRemovedBelts(player, removedMalformedBeltCount);
             }
             return;
         }
 
         Message.diag("[Diag][CheckBlueprint][APPLY] rejecting upload for id=" + id + ", hasPattern=" + hasPattern);
-        if (hasPattern && pending != null && PatternSchematicsCompat.isPatternSchematicItem(pending.getItem())) {
+        ItemStack refund;
+        if (hasPattern && PatternSchematicsCompat.isPatternSchematicItem(pending.getItem())) {
             ItemStack empty = PatternSchematicsCompat.getEmptyPatternSchematicStack();
-            table.inventory.setStackInSlot(0, empty.isEmpty() ? AllItems.EMPTY_SCHEMATIC.asStack() : empty);
+            refund = empty.isEmpty() ? AllItems.EMPTY_SCHEMATIC.asStack() : empty;
         } else {
-            table.inventory.setStackInSlot(0, AllItems.EMPTY_SCHEMATIC.asStack());
+            refund = AllItems.EMPTY_SCHEMATIC.asStack();
+        }
+        if (table.inventory.getStackInSlot(0).isEmpty()) {
+            table.inventory.setStackInSlot(0, refund);
+        } else {
+            deliverFallback(player, world, meta.pos, refund);
+        }
+    }
+
+    private static void deliverFallback(ServerPlayer player, Level world, BlockPos pos, ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return;
+        if (player != null && !player.isRemoved() && !player.hasDisconnected()) {
+            player.getInventory().placeItemBackInInventory(stack);
+        } else {
+            Containers.dropItemStack(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
         }
     }
 

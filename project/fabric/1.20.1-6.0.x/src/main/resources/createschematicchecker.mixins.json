@@ -10,7 +10,8 @@
     "RadialWrenchMenuSubmitPacketMixin",
     "ChainConveyorRidingPacketMixin",
     "CopycatRequirementMixin",
-    "FilterScreenPacketMixin"
+    "FilterScreenPacketMixin",
+    "SchematicUploadPacketMixin"
   ],
   "client": [],
   "injectors": {
