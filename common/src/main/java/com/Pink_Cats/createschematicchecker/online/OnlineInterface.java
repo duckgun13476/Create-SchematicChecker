@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
 
 public class OnlineInterface {
 
-    private static final String _P_2323_ = "https://mc.aisaveworld.tech:8144/";
+    private static final String _P_2323_ = "https://api.torqueflux.com/";
 
 
     public static String OnlineHandler(String method, String data){
