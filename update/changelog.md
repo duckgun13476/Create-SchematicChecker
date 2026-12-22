@@ -1,9 +1,11 @@
-## 3.33.75-release
+## 3.34.78-release
 1. Fix missing and duplicate Copycats+ material costs in Create 6, even when upload checks are off.
 2. Back up configs before upgrades, preserve whitelist settings, and move obsolete options to the end as comments.
 3. Retire online rules. Built-in and local rules still work. `online.enableAutoUpdate` now controls heartbeats only.
 4. Pause queued uploads when `online.report` is disabled and reloaded. Prevent same-name backups from overwriting each other.
 5. Correct belt and chain conveyor limits. End support for Forge 1.14.4.
+6. Validate Create 6 uploads at the Schematic Table. Return items if the table is removed or its slots are occupied during checks.
+7. Keep HTTPS certificate checks enabled for CSC and other mods.
 
 
 ## 3.30.63-release

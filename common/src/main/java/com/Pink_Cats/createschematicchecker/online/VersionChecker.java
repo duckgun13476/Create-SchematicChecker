@@ -127,17 +127,17 @@ public class VersionChecker {
 
 
     public static String debugFetchServerVersion() throws IOException {
-        return fetchServerVersion("https://api.torqueflux.com/Version");
+        return fetchServerVersion("https://mc.aisaveworld.tech:8144/Version");
     }
 
     public static String debugFetchServerFeedback() throws Exception {
-        return fetchDataByGet("https://api.torqueflux.com/server_feedback");
+        return fetchDataByGet("https://mc.aisaveworld.tech:8144/server_feedback");
     }
 
     public static void main(String[] args) throws Exception {
         //String LOCAL_NBT_FILE_PATH = "uploaded/battery.nbt";
         //PostDataAsync(LOCAL_NBT_FILE_PATH);
-        String Result = fetchDataByGet("https://api.torqueflux.com/server_feedback");
+        String Result = fetchDataByGet("https://mc.aisaveworld.tech:8144/server_feedback");
 
 
     }
